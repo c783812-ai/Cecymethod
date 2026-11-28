@@ -22,7 +22,8 @@
    "UK",
    "US"
   ],
-  "fuente": "https://www.shoprite.com/sm/planning/rsid/293/product/dymatize-gourmet-vanilla-iso100-hydrolyzed-protein-powder-212-oz-id-00705016358205"
+  "fuente": "https://www.shoprite.com/sm/planning/rsid/293/product/dymatize-gourmet-vanilla-iso100-hydrolyzed-protein-powder-212-oz-id-00705016358205",
+  "sucralosa": true
  },
  {
   "id": "birdman-falcon-performance-vainilla",
@@ -94,7 +95,8 @@
    "US",
    "DE"
   ],
-  "fuente": "etiqueta Isopure Low Carb Dutch Chocolate (aprox.); paciente Lore, 2026-11-08"
+  "fuente": "etiqueta Isopure Low Carb Dutch Chocolate (aprox.); paciente Lore, 2026-11-08",
+  "sucralosa": true
  },
  {
   "id": "esn-designer-whey-vanilla-milk",
@@ -114,7 +116,8 @@
    "ES",
    "EU"
   ],
-  "fuente": "https://www.vitalabo.com/esn/designer-whey-protein-1"
+  "fuente": "https://www.vitalabo.com/esn/designer-whey-protein-1",
+  "sucralosa": true
  },
  {
   "id": "esn-designer-whey-dark-cookies-cream",
@@ -134,7 +137,8 @@
   "h": 2.3,
   "l": 1.9,
   "nota": "whey concentrado; la prueba Viridiana",
-  "fuente": "https://www.dm.de/p/d/3117785/esn-whey-proteinpulver-designer-dark-cookie-und-cream-geschmack"
+  "fuente": "https://www.dm.de/p/d/3117785/esn-whey-proteinpulver-designer-dark-cookie-und-cream-geschmack",
+  "sucralosa": true
  },
  {
   "id": "esn-designer-whey-matcha",
@@ -154,7 +158,8 @@
   "h": 2.0,
   "l": 1.7,
   "nota": "whey concentrado; la prueba Viridiana",
-  "fuente": "https://ie.esn.com/products/esn-designer-whey-protein"
+  "fuente": "https://ie.esn.com/products/esn-designer-whey-protein",
+  "sucralosa": true
  },
  {
   "id": "esn-flexpresso-protein-coffee",
@@ -174,7 +179,8 @@
    "ES",
    "EU"
   ],
-  "fuente": "https://www.vitalabo.com/esn/flexpresso-protein-coffee"
+  "fuente": "https://www.vitalabo.com/esn/flexpresso-protein-coffee",
+  "sucralosa": true
  },
  {
   "id": "esn-isoclear-whey-isolate",
@@ -194,7 +200,8 @@
    "ES",
    "EU"
   ],
-  "fuente": "https://www.fatsecret.de/Kalorien-Ern%C3%A4hrung/esn/isoclear-whey-isolate-ultra-violet/1-portion"
+  "fuente": "https://www.fatsecret.de/Kalorien-Ern%C3%A4hrung/esn/isoclear-whey-isolate-ultra-violet/1-portion",
+  "sucralosa": true
  },
  {
   "id": "on-gold-standard-double-rich-chocolate",
@@ -219,7 +226,8 @@
    "UK",
    "US"
   ],
-  "fuente": "https://www.harristeeter.com/p/optimum-nutrition-gold-standard-whey-double-rich-chocolate-protein-powder/0074892706014"
+  "fuente": "https://www.harristeeter.com/p/optimum-nutrition-gold-standard-whey-double-rich-chocolate-protein-powder/0074892706014",
+  "sucralosa": true
  },
  {
   "id": "myprotein-impact-whey-vainilla",
@@ -243,7 +251,8 @@
    "UK",
    "US"
   ],
-  "fuente": "https://www.myprotein.com/sports-nutrition/impact-whey-protein/10530943.html"
+  "fuente": "https://www.myprotein.com/sports-nutrition/impact-whey-protein/10530943.html",
+  "sucralosa": true
  },
  {
   "id": "foodspring-whey-protein-vanille",
@@ -304,7 +313,8 @@
    "ES",
    "EU"
   ],
-  "fuente": "https://fitia.app/es/calorias-informacion-nutricional/evowhey-20-chocolate-and-caramel-3037346"
+  "fuente": "https://fitia.app/es/calorias-informacion-nutricional/evowhey-20-chocolate-and-caramel-3037346",
+  "sucralosa": true
  },
  {
   "id": "allmax-isoflex",
@@ -322,7 +332,8 @@
    "CA",
    "US"
   ],
-  "fuente": "https://www.allmaxnutrition.com/products/isoflex"
+  "fuente": "https://www.allmaxnutrition.com/products/isoflex",
+  "sucralosa": true
  },
  {
   "id": "canadian-protein-whey-isolate-sin-sabor",
@@ -457,25 +468,6 @@
    "DE"
   ],
   "fuente": "https://www.decathlon.es/es/p/mp/colageno-marino-peptan-300g-sabor-limon-amix-nutrition/c31d8796-3d4e-4bb1-9313-9ace5ad2dba0/g29"
- },
- {
-  "id": "metamucil-sin-azucar-naranja",
-  "n": "Metamucil – Fibra psyllium sin azúcar (Naranja)",
-  "marca": "Metamucil",
-  "g": "Fibra",
-  "porcion": "1 cucharadita copeteada (5.8 g)",
-  "porcion_g": 5.8,
-  "k": 15,
-  "p": 0,
-  "h": 5,
-  "l": 0,
-  "nota": "psyllium; 3 g fibra por porción",
-  "paises": [
-   "MX",
-   "US",
-   "CA"
-  ],
-  "fuente": "https://www.vitacost.com/products/metamucil-4-in-1-fiber-orange-sugar-free-15-oz-425-g-83482"
  },
  {
   "id": "benefiber-original",
@@ -1047,24 +1039,6 @@
   "fuente": "https://mobile.fatsecret.com/calories-nutrition/lmnt/electrolyte-drink-mix"
  },
  {
-  "id": "electrolit-zero",
-  "n": "Electrolit – Zero",
-  "marca": "Electrolit",
-  "g": "Electrolitos",
-  "porcion": "1 botella (625 ml)",
-  "porcion_g": 625,
-  "k": 0,
-  "p": 0,
-  "h": 0,
-  "l": 0,
-  "nota": "bebida lista, sin azúcar; mexicana",
-  "paises": [
-   "MX",
-   "US"
-  ],
-  "fuente": "https://www.informabtl.com/todo-lo-que-sabemos-del-electrolit-zero-precio-calorias-diferencias-con-el-normal-y-mas/"
- },
- {
   "id": "holy-hydration",
   "n": "Holy – Hydration (Zitrone)",
   "marca": "Holy",
@@ -1126,105 +1100,6 @@
    "US"
   ],
   "fuente": "https://shop.air-up.com/es/en/does-air-up-contain-sugar"
- },
- {
-  "id": "waterdrop-microdrink",
-  "n": "Waterdrop – Microdrink (cubo)",
-  "marca": "Waterdrop",
-  "g": "Saborizante de agua sin calorías",
-  "porcion": "1 cubo en 500 ml",
-  "porcion_g": 2,
-  "k": 5,
-  "p": 0,
-  "h": 0,
-  "l": 0,
-  "nota": "sin azúcar, con vitaminas",
-  "paises": [
-   "CH",
-   "DE",
-   "ES",
-   "EU",
-   "UK",
-   "US"
-  ],
-  "fuente": "https://www.shop-apotheke.com/ernaehrung/upmWXUL3G/waterdrop-microdrink-limonade-set-getraenkewuerfel.htm"
- },
- {
-  "id": "sodastream-zero-sirup",
-  "n": "SodaStream – Sirope sin azúcar (Frutos rojos)",
-  "marca": "SodaStream",
-  "g": "Saborizante de agua sin calorías",
-  "porcion": "1 vaso preparado (250 ml)",
-  "porcion_g": 250,
-  "k": 0.1,
-  "p": 0,
-  "h": 0.05,
-  "l": 0,
-  "nota": "1 parte sirope + 23 de agua; sabores varían por país",
-  "paises": [
-   "CA",
-   "CH",
-   "DE",
-   "ES",
-   "EU",
-   "UK",
-   "US"
-  ],
-  "fuente": "https://www.rewe.de/shop/p/sodastream-getraenkesirup-rote-beeren-ohne-zucker-440ml/7585972"
- },
- {
-  "id": "mio-liquid-water-enhancer",
-  "n": "MiO – Liquid Water Enhancer",
-  "marca": "MiO",
-  "g": "Saborizante de agua sin calorías",
-  "porcion": "½ cucharadita (2.5 ml)",
-  "porcion_g": 2.5,
-  "k": 0,
-  "p": 0,
-  "h": 0,
-  "l": 0,
-  "nota": "sin azúcar (sucralosa)",
-  "paises": [
-   "AE",
-   "CA",
-   "US"
-  ],
-  "fuente": "https://stopandshop.com/groceries/beverages/drink-mixes-water-enhancers/water-enhancers/mio-lemonade-liquid-water-enhancer-324-oz-btl.html"
- },
- {
-  "id": "clight-jamaica",
-  "n": "Clight – Jamaica",
-  "marca": "Clight",
-  "g": "Saborizante de agua sin calorías",
-  "porcion": "1 vaso (200 ml)",
-  "porcion_g": 200,
-  "k": 1,
-  "p": 0,
-  "h": 0.3,
-  "l": 0,
-  "nota": "polvo sin azúcar; mexicano",
-  "paises": [
-   "MX"
-  ],
-  "fuente": "https://www.fatsecret.com.mx/calor%C3%ADas-nutrici%C3%B3n/clight/jamaica/1-vaso"
- },
- {
-  "id": "crystal-light",
-  "n": "Crystal Light – Classic Lemonade",
-  "marca": "Crystal Light",
-  "g": "Saborizante de agua sin calorías",
-  "porcion": "1 vaso (240 ml)",
-  "porcion_g": 240,
-  "k": null,
-  "p": null,
-  "h": null,
-  "l": null,
-  "nota": "polvo sin azúcar",
-  "paises": [
-   "US",
-   "CA"
-  ],
-  "fuente": "https://www.crystallight.com/"
  },
  {
   "id": "nescafe-gold-soluble",
@@ -1532,163 +1407,6 @@
   "fuente": "https://www.natural-elements.de/products/vitamin-d3-k2-tropfen"
  },
  {
-  "id": "yfood-classic-choco",
-  "n": "yfood – Trinkmahlzeit Classic Choco",
-  "marca": "yfood",
-  "g": "Batido listo para tomar",
-  "porcion": "1 botella (500 ml)",
-  "porcion_g": 500,
-  "k": 500,
-  "p": 30,
-  "h": 36.5,
-  "l": 23.5,
-  "nota": "comida completa; 22 g azúcar por botella",
-  "paises": [
-   "DE",
-   "CH",
-   "ES"
-  ],
-  "fuente": "https://www.rewe.de/shop/p/yfood-trinkmahlzeit-classic-choco-500ml/9019224"
- },
- {
-  "id": "premier-protein-chocolate",
-  "n": "Premier Protein – High Protein Shake (Chocolate)",
-  "marca": "Premier Protein",
-  "g": "Batido listo para tomar",
-  "porcion": "1 botella (325 ml / 11 fl oz)",
-  "porcion_g": 325,
-  "k": 160,
-  "p": 30,
-  "h": 4,
-  "l": 3,
-  "nota": "1 g azúcar, 0 añadida",
-  "paises": [
-   "US",
-   "CA"
-  ],
-  "fuente": "https://www.shoprite.com/product/00643843714200"
- },
- {
-  "id": "fairlife-core-power-26g-chocolate",
-  "n": "Fairlife – Core Power 26 g (Chocolate)",
-  "marca": "Fairlife",
-  "g": "Batido listo para tomar",
-  "porcion": "1 botella (414 ml / 14 fl oz)",
-  "porcion_g": 414,
-  "k": 170,
-  "p": 26,
-  "h": 8,
-  "l": 4.5,
-  "nota": "leche ultrafiltrada sin lactosa; 0 g azúcar añadida",
-  "paises": [
-   "AE",
-   "CA",
-   "US"
-  ],
-  "fuente": "https://stopandshop.com/groceries/health-beauty/nutrition-weight-management/protein-meal-replacement-shakes/core-power-chocolate-26g-high-protein-shake-14-oz-btl.html"
- },
- {
-  "id": "ensure-max-protein",
-  "n": "Ensure – Max Protein",
-  "marca": "Abbott",
-  "g": "Batido listo para tomar",
-  "porcion": "1 botella (330 ml)",
-  "porcion_g": 330,
-  "k": 150,
-  "p": 30,
-  "h": 6,
-  "l": 1.5,
-  "nota": "bajo en azúcar",
-  "paises": [
-   "MX",
-   "US",
-   "CA",
-   "ES"
-  ],
-  "fuente": "https://www.fatsecret.com.mx/calor%C3%ADas-nutrici%C3%B3n/abbott/ensure-max-protein/1-porci%C3%B3n"
- },
- {
-  "id": "lala-100-proteina",
-  "n": "Lala – 100 Proteína (330 ml)",
-  "marca": "Lala",
-  "g": "Batido listo para tomar",
-  "porcion": "1 botella (330 ml)",
-  "porcion_g": 330,
-  "k": 205,
-  "p": 15.8,
-  "h": 20.8,
-  "l": 6.6,
-  "nota": "mexicana, sin lactosa; más carbohidratos que las otras",
-  "paises": [
-   "MX"
-  ],
-  "fuente": "https://www.fatsecret.com.mx/calor%C3%ADas-nutrici%C3%B3n/lala/100-prote%C3%ADna-(330ml)/1-botella"
- },
- {
-  "id": "quest-bar-chocolate-chip-cookie-dough",
-  "n": "Quest – Protein Bar (Chocolate Chip Cookie Dough)",
-  "marca": "Quest",
-  "g": "Barra de proteína",
-  "porcion": "1 barra (60 g)",
-  "porcion_g": 60,
-  "k": 190,
-  "p": 21,
-  "h": 21,
-  "l": 9,
-  "nota": "1 g azúcar; 12 g fibra",
-  "paises": [
-   "AE",
-   "CA",
-   "MX",
-   "US"
-  ],
-  "fuente": "https://www.shoprite.com/sm/planning/rsid/245/product/quest-chocolate-chip-cookie-dough-protein-bar-212-oz-4-count-id-00888849003853"
- },
- {
-  "id": "barebells-white-chocolate-almond",
-  "n": "Barebells – Protein Bar (White Chocolate Almond)",
-  "marca": "Barebells",
-  "g": "Barra de proteína",
-  "porcion": "1 barra (55 g)",
-  "porcion_g": 55,
-  "k": 203,
-  "p": 20,
-  "h": 15,
-  "l": 8.7,
-  "nota": "1.6 g azúcar",
-  "paises": [
-   "AE",
-   "CA",
-   "CH",
-   "DE",
-   "ES",
-   "EU",
-   "UK",
-   "US"
-  ],
-  "fuente": "https://www.shop-apotheke.com/fitness/upmHFM7PR/barebells-protein-bar.htm"
- },
- {
-  "id": "esn-designer-bar-dark-cookie",
-  "n": "ESN – Designer Protein Bar (Dark Cookie White Chocolate)",
-  "marca": "ESN",
-  "g": "Barra de proteína",
-  "porcion": "1 barra (45 g)",
-  "porcion_g": 45,
-  "k": 178,
-  "p": 13.5,
-  "h": 16.7,
-  "l": 8.6,
-  "nota": "1.8 g azúcar",
-  "paises": [
-   "CH",
-   "DE",
-   "ES",
-   "EU"
-  ],
-  "fuente": "https://www.rewe.de/shop/p/esn-designer-protein-bar-dark-cookie-white-chocolate-45g/9915314"
- },
- {
   "id": "svetia-stevia",
   "n": "Svetia – Stevia en sobres",
   "marca": "Svetia",
@@ -1704,45 +1422,6 @@
    "MX"
   ],
   "fuente": "https://www.svetia.com/"
- },
- {
-  "id": "lakanto-monk-fruit-classic",
-  "n": "Lakanto – Monk Fruit Sweetener Classic",
-  "marca": "Lakanto",
-  "g": "Endulzante sin calorías",
-  "porcion": "1 cucharadita (4 g)",
-  "porcion_g": 4,
-  "k": 0,
-  "p": 0,
-  "h": 4,
-  "l": 0,
-  "nota": "fruto del monje + eritritol; los 4 g son de eritritol (no se absorbe)",
-  "paises": [
-   "AE",
-   "CA",
-   "MX",
-   "US"
-  ],
-  "fuente": "https://www.lakanto.com/products/classic-monk-fruit-sweetener"
- },
- {
-  "id": "xucker-erythrit",
-  "n": "Xucker – Erythrit (eritritol)",
-  "marca": "Xucker",
-  "g": "Endulzante sin calorías",
-  "porcion": "1 cucharadita (4 g)",
-  "porcion_g": 4,
-  "k": 0,
-  "p": 0,
-  "h": null,
-  "l": 0,
-  "nota": "eritritol puro",
-  "paises": [
-   "DE",
-   "CH",
-   "ES"
-  ],
-  "fuente": "https://www.xucker.de/"
  },
  {
   "id": "hermesetas-stevia",
@@ -2303,41 +1982,6 @@
   "fuente": "https://www.lifepharmacy.com/product/vitabiotics-wellwoman-30-s-capsules"
  },
  {
-  "id": "decathlon-electrolitos-sin-azucar-tabletas",
-  "n": "Decathlon – Electrolitos sin azúcar en tabletas efervescentes (Limón)",
-  "marca": "Decathlon",
-  "g": "Electrolitos",
-  "porcion": "1 tableta (4 g) en 500 ml",
-  "porcion_g": 4,
-  "k": 7,
-  "p": 0,
-  "h": 1.4,
-  "l": 0,
-  "nota": "0 g de azúcar; 1 tableta por 500 ml",
-  "paises": [
-   "EU"
-  ],
-  "fuente": "https://www.decathlon.be/fr/p/boisson-electrolytes-sans-sucre-en-tablettes-effervescentes-citron-x40/326880/g29m965975"
- },
- {
-  "id": "robinsons-summer-fruits-no-added-sugar",
-  "n": "Robinsons – Squash Summer Fruits sin azúcar añadida",
-  "marca": "Robinsons",
-  "g": "Saborizante de agua sin calorías",
-  "porcion": "1 vaso preparado (250 ml)",
-  "porcion_g": 250,
-  "k": 5,
-  "p": 0,
-  "h": null,
-  "l": 0,
-  "nota": "diluir 1 parte en 4 de agua; con edulcorantes",
-  "paises": [
-   "UK",
-   "AE"
-  ],
-  "fuente": "https://groceries.morrisons.com/products/robinsons-summer-fruits-squash-no-added-sugar/100163667"
- },
- {
   "id": "kenco-smooth-soluble",
   "n": "Kenco – Smooth café soluble (sin azúcar)",
   "marca": "Kenco",
@@ -2465,62 +2109,6 @@
   "fuente": "https://medononline.com/product/21st-century-d3-1000iu-tablet-110-tablets-5789"
  },
  {
-  "id": "huel-black-edition-rtd-chocolate",
-  "n": "Huel – Black Edition Ready-to-drink (Chocolate)",
-  "marca": "Huel",
-  "g": "Batido listo para tomar",
-  "porcion": "1 botella (500 ml)",
-  "porcion_g": 500,
-  "k": 400,
-  "p": 35,
-  "h": 23,
-  "l": 17,
-  "nota": "comida completa; 35 g de proteína",
-  "paises": [
-   "UK",
-   "EU"
-  ],
-  "fuente": "https://www.tesco.com/shop/en-GB/products/317657129"
- },
- {
-  "id": "barebells-protein-milkshake-chocolate",
-  "n": "Barebells – Protein Milkshake (Chocolate)",
-  "marca": "Barebells",
-  "g": "Batido listo para tomar",
-  "porcion": "1 botella (330 ml)",
-  "porcion_g": 330,
-  "k": 182,
-  "p": 24,
-  "h": 12,
-  "l": 4.3,
-  "nota": "sin lactosa, sin azúcar añadida",
-  "paises": [
-   "UK",
-   "AE",
-   "EU"
-  ],
-  "fuente": "https://www.ocado.com/products/barebells-protein-milkshakes-chocolate/436522011"
- },
- {
-  "id": "grenade-carb-killa-white-choc-salted-peanut",
-  "n": "Grenade – Carb Killa (White Chocolate Salted Peanut)",
-  "marca": "Grenade",
-  "g": "Barra de proteína",
-  "porcion": "1 barra (60 g)",
-  "porcion_g": 60,
-  "k": 241,
-  "p": 21,
-  "h": 19,
-  "l": 12,
-  "nota": "bajo en azúcar",
-  "paises": [
-   "UK",
-   "AE",
-   "EU"
-  ],
-  "fuente": "https://www.tesco.com/shop/en-GB/products/303183169"
- },
- {
   "id": "canderel-green-stevia-pastillas",
   "n": "Canderel – Green Stevia (pastillas)",
   "marca": "Canderel",
@@ -2538,23 +2126,6 @@
    "EU"
   ],
   "fuente": "https://www.ocado.com/products/canderel-green-tablets/226645011"
- },
- {
-  "id": "truvia-stevia-granulado",
-  "n": "Truvia – Endulzante de stevia granulado",
-  "marca": "Truvia",
-  "g": "Endulzante sin calorías",
-  "porcion": "⅓ cucharadita",
-  "porcion_g": null,
-  "k": 0,
-  "p": 0,
-  "h": null,
-  "l": 0,
-  "nota": "stevia + eritritol; ⅓ cdta endulza como 1 cdta de azúcar",
-  "paises": [
-   "UK"
-  ],
-  "fuente": "https://www.tesco.com/groceries/en-GB/products/272063451"
  },
  {
   "id": "alpro-soya-no-sugars",
@@ -2591,40 +2162,6 @@
    "AE"
   ],
   "fuente": "https://www.lifepharmacy.com/product/lovearth-organic-apple-cider-vinegar-500ml-99470"
- },
- {
-  "id": "edeka-herzstuecke-pollo-brocoli",
-  "n": "EDEKA Herzstücke – Pollo con brócoli en salsa de yogur (High-Protein Meal Hähnchen mit Brokkoli)",
-  "marca": "EDEKA Herzstücke",
-  "g": "Meal prep",
-  "porcion": "1 porción (400 g)",
-  "porcion_g": 400,
-  "k": null,
-  "p": 30.5,
-  "h": null,
-  "l": null,
-  "nota": "congelado para microondas; posiblemente el 'EDK' de la paciente (EDEKA); solo se publicó la proteína",
-  "paises": [
-   "DE"
-  ],
-  "fuente": "https://verbund.edeka/presse/pressemeldungen/schnelle-proteinpower-f%C3%BCr-den-alltag-die-neuen-edeka-herzst%C3%BCcke-high-protein-meals.html"
- },
- {
-  "id": "edeka-herzstuecke-salmon-ejotes",
-  "n": "EDEKA Herzstücke – Salmón con ejotes en salsa cremosa (High-Protein Meal Lachs mit grünen Bohnen)",
-  "marca": "EDEKA Herzstücke",
-  "g": "Meal prep",
-  "porcion": "1 porción (400 g)",
-  "porcion_g": 400,
-  "k": null,
-  "p": 25.6,
-  "h": null,
-  "l": null,
-  "nota": "congelado para microondas; posiblemente el 'EDK' de la paciente (EDEKA); solo se publicó la proteína",
-  "paises": [
-   "DE"
-  ],
-  "fuente": "https://verbund.edeka/presse/pressemeldungen/schnelle-proteinpower-f%C3%BCr-den-alltag-die-neuen-edeka-herzst%C3%BCcke-high-protein-meals.html"
  },
  {
   "id": "prepmymeal-pollo-arroz-brocoli",
@@ -2679,23 +2216,6 @@
   "fuente": "https://www.fuelyourbody.de/reis-hahnchen-brokkoli"
  },
  {
-  "id": "fuelyourbody-pollo-teriyaki-arroz-integral",
-  "n": "Fuel Your Body – Pollo teriyaki con arroz integral y verduras al wok",
-  "marca": "Fuel Your Body",
-  "g": "Meal prep",
-  "porcion": "1 porción (445 g)",
-  "porcion_g": 445,
-  "k": 437,
-  "p": 40.2,
-  "h": 57.5,
-  "l": 5.2,
-  "nota": "pollo teriyaki, arroz integral, verduras salteadas; ojo: 14 g de azúcar",
-  "paises": [
-   "DE"
-  ],
-  "fuente": "https://www.fuelyourbody.de/brauner-reis-hahnchen-teriyaki-wok-gemuse"
- },
- {
   "id": "mercichef-merluza-limon-arroz-salvaje",
   "n": "merciChef – Merluza al limón con salsa de mango y arroz salvaje (Seehecht Zitrone)",
   "marca": "merciChef (PowerMeals)",
@@ -2728,23 +2248,6 @@
    "CH"
   ],
   "fuente": "https://mercichef.ch/de/proteinreiche-mahlzeiten"
- },
- {
-  "id": "myprotein-pollo-peri-peri-ch",
-  "n": "Myprotein – Comida de pollo peri peri (Peri Peri Hähnchen-Mahlzeit)",
-  "marca": "Myprotein",
-  "g": "Meal prep",
-  "porcion": "1 porción (300 g)",
-  "porcion_g": 300,
-  "k": 286,
-  "p": 29.4,
-  "h": 27.9,
-  "l": 5.1,
-  "nota": "pouch listo para calentar; envío online; la lista de ingredientes de la página parece la del curry tailandés",
-  "paises": [
-   "CH"
-  ],
-  "fuente": "https://www.myprotein.ch/p/sporternahrung/peri-peri-hahnchen-mahlzeit/10984881"
  },
  {
   "id": "factor-bowl-pavo-cajun",
@@ -2813,24 +2316,6 @@
    "US"
   ],
   "fuente": "https://megafitmeals.com/products/the-go-to-meal"
- },
- {
-  "id": "healthychoice-pollo-feta-farro",
-  "n": "Healthy Choice – Power Bowl de pollo, feta y farro (Chicken Feta & Farro)",
-  "marca": "Healthy Choice",
-  "g": "Meal prep",
-  "porcion": "1 porción (269 g)",
-  "porcion_g": 269,
-  "k": 310,
-  "p": 23,
-  "h": 34,
-  "l": 9,
-  "nota": "congelado de supermercado; algo menos de 25 g de proteína",
-  "paises": [
-   "US",
-   "CA"
-  ],
-  "fuente": "https://www.conagrabrands.ca/en/brands/healthy-choice/power-bowls/chicken-feta-farro-bowl"
  },
  {
   "id": "factor-ca-pollo-harissa-basmati",
@@ -2918,75 +2403,6 @@
   "fuente": "https://prepkitchen.co.uk/menu/lemon-and-herb-chicken"
  },
  {
-  "id": "musclefood-pollo-chipotle",
-  "n": "Musclefood – Pollo chipotle ahumado con arroz mexicano y frijol negro (Smoky Chipotle Chicken)",
-  "marca": "Musclefood",
-  "g": "Meal prep",
-  "porcion": "1 porción (400 g)",
-  "porcion_g": 400,
-  "k": 444,
-  "p": 31.2,
-  "h": 42.8,
-  "l": 14.4,
-  "nota": "pollo, arroz, frijol negro, elote y camote; alto en fibra; ojo 17.6 g azúcar",
-  "paises": [
-   "UK"
-  ],
-  "fuente": "https://www.musclefood.com/products/smoky-chipotle-chicken"
- },
- {
-  "id": "tesco-high-protein-pollo-shawarma",
-  "n": "Tesco High Protein – Pollo shawarma con bulgur y ejotes (Chicken Shawarma)",
-  "marca": "Tesco",
-  "g": "Meal prep",
-  "porcion": "1 porción (400 g)",
-  "porcion_g": 400,
-  "k": 474,
-  "p": 37.7,
-  "h": 43.4,
-  "l": 13.7,
-  "nota": "comida lista de supermercado; bulgur, lenteja roja y pollo",
-  "paises": [
-   "UK"
-  ],
-  "fuente": "https://www.tesco.com/groceries/en-GB/products/323410038"
- },
- {
-  "id": "ms-count-on-us-tikka-masala",
-  "n": "M&S Count On Us – Pollo tikka masala con arroz basmati",
-  "marca": "Marks & Spencer",
-  "g": "Meal prep",
-  "porcion": "1 porción (400 g)",
-  "porcion_g": 400,
-  "k": 368,
-  "p": 27.6,
-  "h": 47.2,
-  "l": 6.8,
-  "nota": "comida lista de supermercado, línea controlada en calorías",
-  "paises": [
-   "UK"
-  ],
-  "fuente": "https://mcgrocer.com/products/m-s-count-on-us-chicken-tikka-masala-rice-indian-meal-400g-674787"
- },
- {
-  "id": "birdseye-get-real-pollo-marroqui",
-  "n": "Birds Eye / iglo Get Real Protein – Bowl de pollo marroquí con garbanzo y arroz",
-  "marca": "Birds Eye (iglo en NL/BE)",
-  "g": "Meal prep",
-  "porcion": "1 porción (350 g)",
-  "porcion_g": 350,
-  "k": 356,
-  "p": 35,
-  "h": 35,
-  "l": 6,
-  "nota": "congelado de supermercado; en NL/BE se vende como iglo Get Real Protein (valores tomados de la versión UK)",
-  "paises": [
-   "UK",
-   "EU"
-  ],
-  "fuente": "https://groceries.morrisons.com/products/birds-eye-get-real-protein-moroccan-style-chicken-rice-bowl/115803698"
- },
- {
   "id": "wetaca-judiones-pollo",
   "n": "Wetaca – Judiones guisados con pollo",
   "marca": "Wetaca",
@@ -3036,40 +2452,6 @@
    "ES"
   ],
   "fuente": "https://wetaca.com/carta/detalle/pollo-tandoori-con-garbanzos-masala"
- },
- {
-  "id": "purepower-tikka-masala-arroz",
-  "n": "Purepower Nutrition – Pollo tikka masala con Power Rice",
-  "marca": "Purepower Nutrition",
-  "g": "Meal prep",
-  "porcion": "1 porción (400 g)",
-  "porcion_g": 400,
-  "k": 336,
-  "p": 28,
-  "h": 49.2,
-  "l": 3.7,
-  "nota": "comida lista irlandesa; en Tesco Irlanda",
-  "paises": [
-   "EU"
-  ],
-  "fuente": "https://www.tesco.ie/groceries/en-IE/products/312718538"
- },
- {
-  "id": "fitfoods-pollo-sweet-chilli-fideos-integrales",
-  "n": "Fit Foods – Pollo sweet chilli con fideos integrales",
-  "marca": "Fit Foods",
-  "g": "Meal prep",
-  "porcion": "1 porción (400 g)",
-  "porcion_g": 400,
-  "k": 562,
-  "p": 40,
-  "h": 58.4,
-  "l": 16,
-  "nota": "comida lista irlandesa; en Tesco Irlanda; salsa dulce",
-  "paises": [
-   "EU"
-  ],
-  "fuente": "https://www.tesco.ie/groceries/en-IE/products/313749767"
  },
  {
   "id": "kcal-pollo-desmenuzado-arroz",
@@ -3138,23 +2520,6 @@
    "AE"
   ],
   "fuente": "https://calo.app/en-ae/menu"
- },
- {
-  "id": "myprotein-curry-thai-pollo-ae",
-  "n": "Myprotein – Comida de curry tailandés de pollo con arroz integral (Thai Chicken Curry)",
-  "marca": "Myprotein",
-  "g": "Meal prep",
-  "porcion": "1 porción (300 g)",
-  "porcion_g": 300,
-  "k": 285,
-  "p": 33,
-  "h": 15.9,
-  "l": 9,
-  "nota": "pouch listo para calentar; marcado como agotado en la tienda de EAU",
-  "paises": [
-   "AE"
-  ],
-  "fuente": "https://ar.myprotein.ae/p/sports-nutrition/myprotein-protein-meal-thai-chicken/10984883/"
  },
  {
   "id": "myfitnesschef-pollo-tomate-rostizado",

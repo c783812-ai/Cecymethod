@@ -867,18 +867,6 @@
  },
  {
   "cat": "psyllium",
-  "n": "Metamucil sin azúcar sabor naranja",
-  "marca": "Metamucil",
-  "pres": "754 g, 260 porciones",
-  "busca": "Metamucil psyllium husk",
-  "urls": {},
-  "nivel": "accesible",
-  "ml": "https://meli.la/17z6aq9",
-  "paises": [],
-  "dosis": "Adultos: 1 cucharadita colmada en 240 ml (8 oz) de líquido, hasta 3 veces al día. Empieza con 1 porción al día y sube poco a poco."
- },
- {
-  "cat": "psyllium",
   "n": "Cáscaras de psyllium en polvo",
   "marca": "NOW Foods",
   "pres": "680 g",
@@ -1729,6 +1717,33 @@
   "nota": "La que recomienda Cecy"
  },
  {
+  "cat": "proteina-vegetal",
+  "n": "Falcon Proteína vegetal (Vainilla)",
+  "marca": "Birdman",
+  "pres": "1 medida",
+  "busca": "Birdman Falcon Proteína vegetal",
+  "urls": {},
+  "paises": [
+   "MX",
+   "US"
+  ],
+  "sup": "birdman-falcon-proteina-vegetal-vainilla"
+ },
+ {
+  "cat": "proteina-whey",
+  "n": "Proteína aislada de suero Low Carb (Chocolate)",
+  "marca": "Isopure",
+  "pres": "1 medida (31 g)",
+  "busca": "Isopure Proteína aislada de suero Low Carb",
+  "urls": {},
+  "paises": [
+   "DE",
+   "MX",
+   "US"
+  ],
+  "sup": "isopure-low-carb-chocolate"
+ },
+ {
   "cat": "proteina-whey",
   "n": "Designer Whey (Vanilla Milk)",
   "marca": "ESN",
@@ -1741,6 +1756,32 @@
   ],
   "sup": "esn-designer-whey-vanilla-milk",
   "dosis": "1 medida (30 g; 24 g de proteína) en 300 ml de agua o leche light, 1 a 3 porciones al día (p. ej., al despertar y después de entrenar)."
+ },
+ {
+  "cat": "proteina-whey",
+  "n": "Designer Whey (Dark Cookies & Cream)",
+  "marca": "ESN",
+  "pres": "1 medida (30 g)",
+  "busca": "ESN Designer Whey",
+  "urls": {},
+  "paises": [
+   "DE",
+   "ES"
+  ],
+  "sup": "esn-designer-whey-dark-cookies-cream"
+ },
+ {
+  "cat": "proteina-whey",
+  "n": "Designer Whey (Matcha)",
+  "marca": "ESN",
+  "pres": "1 medida (30 g)",
+  "busca": "ESN Designer Whey",
+  "urls": {},
+  "paises": [
+   "DE",
+   "ES"
+  ],
+  "sup": "esn-designer-whey-matcha"
  },
  {
   "cat": "proteina-whey",

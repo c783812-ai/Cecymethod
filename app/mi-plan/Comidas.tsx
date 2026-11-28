@@ -169,7 +169,7 @@ function SwapSheet({ orig, actual, sistema, onPick, onClose }: {
     return () => { document.removeEventListener("keydown", k); document.body.style.overflow = ""; };
   }, [onClose]);
   const opciones = useMemo(
-    () => (lista ? buscar(lista, q, sinLac && /^Leche/.test(orig.g) ? /^Leche/ : orig.g).filter((a) => a.id !== orig.id && (!pais || !a.paises?.length || a.paises.includes(pais)) && !(sinLac && a.lac) && !prohibido(a.n, evitar)).sort((a, b) => a.n.localeCompare(b.n, "es")) : []),
+    () => (lista ? buscar(lista, q, sinLac && /^Leche/.test(orig.g) ? /^Leche/ : orig.g).filter((a) => a.id !== orig.id && (!pais || !a.paises?.length || a.paises.includes(pais)) && !(sinLac && a.lac) && !prohibido(a.n, evitar)).sort((a, b) => (a.sucr ?? 0) - (b.sucr ?? 0) || a.n.localeCompare(b.n, "es")) : []),
     [lista, q, orig, pais, sinLac, evitar],
   );
   return (

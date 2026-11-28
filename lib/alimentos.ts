@@ -5,7 +5,7 @@ export type Sistema = "smae" | "renal" | "suplementos";
 export type Alimento = {
   id: string; n: string; g: string; c: number; u: string; pn: number;
   k: number; p: number; l: number; h: number; f?: number; o: "smae" | "europa" | "renal" | "sup";
-  nota?: string; paises?: string[]; // solo suplementos
+  nota?: string; paises?: string[]; sucr?: 1; // solo suplementos (sucr: trae sucralosa, va al final)
   lac?: 1; // tiene lactosa
   k_mg?: number; na?: number; fo?: number; agua?: number; ca?: number;
 };
