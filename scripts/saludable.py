@@ -68,13 +68,29 @@ REGLAS = [
 ]
 REGLAS = [(m, re.compile(r)) for m, r in REGLAS]
 
+# Segunda revisión (nov 2026), con las mismas reglas del escáner del súper (lib/escaner.ts).
+ESTRICTO = [
+    ("Light o sin azúcar con edulcorante",
+     r"gelatina (de dieta|sin azucar)|chicle (sin azucar|en polvo)|mazapan sin azucar|chocolate en polvo sin azucar|"
+     r"quaker instant 0%|yoghur lala light|yoghur light|siluette|plf\* sin azucar|pudin"),
+    ("Carne ahumada o curada (con nitritos)", r"(pechuga de (pavo|pollo)|chuleta) ahumada"),
+    ("Ultraprocesado", r"surimi|sustituto de huevo|mayonesa|crema batida|mantequilla lala reducida|(caldo|consome) de (pollo|res) enlatado|consome de res enlatado"),
+    ("Cereal de caja con azúcar o malta",
+     r"^hojuelas de maiz$|cereal (multibran|avena) flakes|^cereal multigrano$|^cereal de arroz$|^hojuelas de arroz$|"
+     r"hojuelas de (trigo integral con frutos rojos|salvado con pasas|7 fibras)|^hojuelas de trigo$|hojuelas de avena con maple|"
+     r"hojuelas fortificadas|hojuelas de avena, fruta seca"),
+    ("Fruta en almíbar o en jugo (azúcar libre)", r"en (amibar|almibar)|enlatad[oa]s? (en|con) jugo|con jugo de frutas|camote con dulce"),
+    ("Harina refinada para repostería", r"harina pra resposteria|harina para reposteria"),
+]
+ESTRICTO = [(m, re.compile(r)) for m, r in ESTRICTO]
+
 def motivo(nombre, grupo):
     n, g = _n(nombre), _n(grupo)
     if "etanol" in g or "alcohol" in g: return "Alcohol"
     if FUERA.search(n): return "Dulce, postre o azúcar añadida"
     if QUEDAN.search(n): return None
     if "c/azucar" in g or "leche con azucar" in g: return "Leche o yogur de sabor o azucarado"
-    for m, r in REGLAS:
+    for m, r in REGLAS + ESTRICTO:
         if r.search(n): return m
     if g.startswith("azucar"): return "Dulce, postre o azúcar añadida"
     return None

@@ -4,6 +4,8 @@ import { cantidad, icono, type Ingrediente } from "@/lib/alimentos";
 import { DIAS7, TIEMPOS, diasDe, type Dia, type Plan } from "@/lib/types";
 import { comidaDe, slotDe } from "./Comidas";
 import { useAjustesApp, useGuardadoCuenta } from "./guardado";
+import Escaner from "./Escaner";
+import Marcas from "./Marcas";
 
 const SECCIONES: [RegExp, string][] = [
   [/verdura/i, "🥦 Verduras"], [/fruta/i, "🍎 Frutas"], [/cereal/i, "🌾 Cereales, pan y tubérculos"], [/legumin/i, "🫘 Leguminosas"],
@@ -56,6 +58,8 @@ export default function Super({ plan, cambios, orden, planId }: { plan: Plan; ca
   const mult = modo === "mes" ? 4 : 1;
   return (
     <>
+      <Escaner />
+      <Marcas />
       <div className="seg" role="group" aria-label="Periodo" style={{ display: "flex" }}>
         {MODOS.map(([k, l]) => (
           <button key={k} aria-pressed={modo === k} onClick={() => setModo(k)} style={{ flex: 1, padding: "8px 6px" }}>{l}</button>
