@@ -319,8 +319,8 @@ function RutinaView({ rutina: fija, ciclo, videos, pid, remoto }: { rutina: Ruti
   const d = rutina.dias[g];
   return (
     <>
-      <div className="eyebrow">{ciclo?.length ? `Rutina del mes · Mes ${mes + 1} · ` : ""}{rutina.titulo} · {rutina.subtitulo}</div>
-      {ciclo?.length ? <p className="note" style={{ margin: "-4px 0 0" }}>{t("Todas hacemos")} esta rutina este mes. Cambia el {proximoCambio()}.</p> : null}
+      <div className="eyebrow">{rutina.titulo} · {rutina.subtitulo}</div>
+      {ciclo?.length ? <p className="note" style={{ margin: "-4px 0 0" }}>Tu rutina cambia el {proximoCambio()}.</p> : null}
       <div className="seg" role="group" aria-label="Dónde entrenas" style={{ display: "flex" }}>
         {/* Cecy quitó la opción "En casa" (b): solo gimnasio y mancuernas y bandas */}
         {([["a", 0], ["c", 2]] as const).map(([k, i]) => (
@@ -390,7 +390,6 @@ function Regreso({ nombre, ultima }: { nombre: string; ultima: string | null }) 
 
 /** "¡Nueva rutina del mes!": sale la primera vez que abre la app en los primeros 10 días de cada mes, hasta que la cierra. */
 function NuevoMes({ ciclo, ver }: { ciclo: Rutina[]; ver: () => void }) {
-  const t = useG();
   const [info, setInfo] = useState<{ mes: number; nuevos: number; r: Rutina; clave: string } | null>(null);
   useEffect(() => {
     const hoy = new Date();
@@ -407,12 +406,10 @@ function NuevoMes({ ciclo, ver }: { ciclo: Rutina[]; ver: () => void }) {
   }, [ciclo]);
   if (!info) return null;
   const cerrar = () => { try { localStorage.setItem("nuevo-mes-visto", info.clave); } catch {} setInfo(null); };
-  const mesNombre = new Date().toLocaleDateString("es-MX", { month: "long" });
+  const titulo = info.r.titulo.charAt(0).toUpperCase() + info.r.titulo.slice(1);
   return (
     <div className="card nuevomes">
-      <div className="eyebrow">{t(`🎉 Bienvenida a ${mesNombre}`)}</div>
-      <h4 style={{ margin: "2px 0 4px" }}>¡Nueva rutina del mes!</h4>
-      <p className="note" style={{ margin: "0 0 10px" }}>{t("Todas hacemos")} el Mes {info.mes + 1}: {info.r.titulo.toLowerCase()}, {info.r.subtitulo}.{info.nuevos ? ` Trae ${info.nuevos} ejercicios nuevos.` : ""} Empieza con el Día 1 y anota tus pesos para ver cómo avanzas.</p>
+      <p style={{ margin: "0 0 10px" }}><b>{titulo}, {info.r.subtitulo}.</b>{info.nuevos ? ` Trae ${info.nuevos} ejercicios nuevos.` : ""} Empieza con el Día 1 y anota tu peso para ver cómo avanzas.</p>
       <div style={{ display: "flex", gap: 8 }}>
         <button className="btn primary" style={{ flex: 1 }} onClick={() => { cerrar(); ver(); }}>Ver mi rutina</button>
         <button className="btn" onClick={cerrar}>Luego</button>
