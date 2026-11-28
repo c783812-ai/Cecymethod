@@ -28,7 +28,7 @@ export default async function MiPlan({ searchParams }: { searchParams: Promise<{
         <div className="card">
           <h1>Todavía no hay nada aquí</h1>
           <p style={{ margin: 0 }}>Cecy aún no te ha dado de alta con este correo. Escríbele por WhatsApp al +971 55 688 9063.</p>
-          <form action="/salir" method="post"><button className="btn">Salir</button></form>
+          <form action="/salir" method="post"><button className="btn">Cerrar sesión</button></form>
         </div>
       </div>
     );
