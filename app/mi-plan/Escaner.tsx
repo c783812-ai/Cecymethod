@@ -5,6 +5,7 @@ import { idiomasPara, leerFoto } from "@/lib/ocr";
 import { useAjustesApp } from "./guardado";
 import { useAjustes } from "@/lib/paciente";
 import { sugerencias } from "@/lib/marcas";
+import { explicaciones } from "@/lib/ingredientes";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 type Visto = { code: string; nombre: string; marca?: string; score: number; nivel: Resultado["nivel"] };
@@ -291,6 +292,17 @@ export function Ficha({ p, r, otro, foto, comparar }: { p: ProductoOFF; r: Resul
               <summary>Ver ingredientes</summary>
               <p>{ing}</p>
             </details>
+          )}
+          {ing && explicaciones(ing).length > 0 && (
+            <div className="escaner-que">
+              <b>¿Qué es esto? Toca para saber</b>
+              {explicaciones(ing).map((e) => (
+                <details key={e.n} className={e.malo ? "malo" : ""}>
+                  <summary>{e.malo ? "⚠️" : "ℹ️"} {e.n}</summary>
+                  <p>{e.d}</p>
+                </details>
+              ))}
+            </div>
           )}
           {foto ? <p className="note" style={{ margin: 0 }}>Calificado con la foto de los ingredientes. Sin la tabla nutrimental no puedo revisar cuánta azúcar, sal o grasa trae.</p>
             : r.pocosDatos && <p className="note" style={{ margin: 0 }}>Faltan los ingredientes de este producto; la calificación es aproximada.</p>}
