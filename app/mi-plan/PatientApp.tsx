@@ -204,7 +204,7 @@ function Hoy({ p, plan, planExiste, planId, planDesde, cambios, orden, diario, g
   const [di, setDi] = useState<number | null>(null);
   const [hoyIdx, setHoyIdx] = useState<number | null>(null);
   useEffect(() => { const d = new Date().getDay(); setDi(d === 0 ? 6 : d - 1); setHoyIdx(d === 0 ? 6 : d - 1); }, []);
-  if (!plan) return <><Locked planExiste={planExiste} /><Metas p={p} /><MisPagos d={pagos} /><Whats /></>;
+  if (!plan) return <><Locked planExiste={planExiste} /><MisPagos d={pagos} /><Whats /></>;
   const d = di ?? 0;
   const esHoy = d === hoyIdx;
   const conMenu = d < 6 || tieneDomingo(plan); // el domingo es libre si no trae menú
