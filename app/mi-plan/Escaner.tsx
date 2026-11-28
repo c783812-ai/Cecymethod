@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { buscarProducto, calificar, nombreProducto, type ProductoOFF, type Resultado } from "@/lib/escaner";
+import { buscarProducto, calificar, calificarTexto, limpiarTextoEtiqueta, nombreProducto, type ProductoOFF, type Resultado } from "@/lib/escaner";
+import { idiomasPara, leerFoto } from "@/lib/ocr";
+import { useAjustesApp } from "./guardado";
 import { useAjustes } from "@/lib/paciente";
 
 type Visto = { code: string; nombre: string; marca?: string; score: number; nivel: Resultado["nivel"] };
@@ -44,15 +46,39 @@ export default function Escaner() {
   );
 }
 
-type Estado = { k: "camara" } | { k: "buscando"; code: string } | { k: "listo"; p: ProductoOFF; r: Resultado } | { k: "noesta"; code: string } | { k: "error"; code: string };
+export type Estado = { k: "camara" } | { k: "buscando"; code: string } | { k: "listo"; p: ProductoOFF; r: Resultado; foto?: boolean } | { k: "noesta"; code: string } | { k: "error"; code: string }
+  | { k: "leyendo"; x: number; paso: string } | { k: "revisar"; texto: string } | { k: "fotoerror" };
 
-function Hoja({ onClose, codigoInicial }: { onClose: () => void; codigoInicial: string | null }) {
+export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; codigoInicial: string | null; demo?: Estado }) {
   const { evitar } = useAjustes();
-  const [st, setSt] = useState<Estado>({ k: "camara" });
+  const [st, setSt] = useState<Estado>(demo ?? { k: "camara" });
   const [manual, setManual] = useState("");
   const [camErr, setCamErr] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
+  const [aj] = useAjustesApp();
+
+  // Plan B: foto de la lista de ingredientes, leída en el teléfono.
+  const conFoto = async (f: File | undefined) => {
+    if (!f) return;
+    parar();
+    setSt({ k: "leyendo", x: 0, paso: "Preparando la foto" });
+    try {
+      const crudo = await leerFoto(f, idiomasPara(aj.pais), (x, paso) => setSt({ k: "leyendo", x, paso }));
+      setSt({ k: "revisar", texto: limpiarTextoEtiqueta(crudo) });
+    } catch { setSt({ k: "fotoerror" }); }
+  };
+  const calificarFoto = (texto: string) => {
+    const t = texto.trim();
+    const r = calificarTexto(t, evitar?.grupos ?? []);
+    setSt({ k: "listo", p: { product_name: "Producto de tu foto", ingredients_text: t }, r, foto: true });
+  };
+  const botonFoto = (txt = "📸 Tomar foto de los ingredientes", primario = true) => (
+    <label className={`btn ${primario ? "primary " : ""}escaner-fotobtn`}>
+      {txt}
+      <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { conFoto(e.target.files?.[0]); e.target.value = ""; }} />
+    </label>
+  );
 
   const parar = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
 
@@ -121,7 +147,7 @@ function Hoja({ onClose, codigoInicial }: { onClose: () => void; codigoInicial: 
         <div className="sheet-head">
           <div>
             <div className="eyebrow">📷 Escáner del súper</div>
-            <h3>{st.k === "listo" ? "Esto es lo que encontré" : "Apunta al código de barras"}</h3>
+            <h3>{st.k === "listo" ? "Esto es lo que encontré" : st.k === "leyendo" || st.k === "revisar" || st.k === "fotoerror" ? "Ingredientes de tu foto" : "Apunta al código de barras"}</h3>
           </div>
           <button className="btn" onClick={onClose} aria-label="Cerrar">✕</button>
         </div>
@@ -138,14 +164,17 @@ function Hoja({ onClose, codigoInicial }: { onClose: () => void; codigoInicial: 
                 <input inputMode="numeric" placeholder="O escribe los números del código" value={manual} onChange={(e) => setManual(e.target.value)} />
                 <button className="btn" type="submit">Buscar</button>
               </form>
+              <p className="note" style={{ margin: 0, textAlign: "center" }}>¿No tiene código o no lo encuentro?</p>
+              {botonFoto()}
             </>
           )}
           {st.k === "buscando" && <div className="locked">Buscando el producto {st.code}…</div>}
           {st.k === "noesta" && (
             <>
-              <div className="locked">No encontré el código {st.code}. Aún no está en la base de datos de este país.</div>
-              <Regla />
-              <button className="btn primary" onClick={() => setSt({ k: "camara" })}>Escanear otro</button>
+              <div className="locked">No encontré el código {st.code}. Tómale foto a la lista de ingredientes y yo la leo.</div>
+              <FotoTips />
+              {botonFoto()}
+              <button className="btn" onClick={() => setSt({ k: "camara" })}>Escanear otro</button>
             </>
           )}
           {st.k === "error" && (
@@ -154,34 +183,34 @@ function Hoja({ onClose, codigoInicial }: { onClose: () => void; codigoInicial: 
               <button className="btn primary" onClick={() => consultar(st.code)}>Reintentar</button>
             </>
           )}
-          {st.k === "listo" && <Ficha p={st.p} r={st.r} otro={() => setSt({ k: "camara" })} />}
+          {st.k === "leyendo" && (
+            <div className="card" style={{ padding: 14, margin: 0 }}>
+              <b>{st.paso}…</b>
+              <div className="escaner-bar escaner-prog"><i style={{ width: `${Math.round(st.x * 100)}%` }} /></div>
+            </div>
+          )}
+          {st.k === "revisar" && <Revisar texto={st.texto} ok={calificarFoto} otra={botonFoto("📸 Tomar otra foto", false)} />}
+          {st.k === "fotoerror" && (
+            <>
+              <div className="locked">No pude leer la foto. Revisa tu internet (la primera vez descarga el lector) y vuelve a intentarlo.</div>
+              {botonFoto("📸 Intentar otra vez")}
+            </>
+          )}
+          {st.k === "listo" && <Ficha p={st.p} r={st.r} foto={st.foto} otro={() => setSt({ k: "camara" })} />}
+          {st.k === "listo" && st.r.nivel === "sin-datos" && <><FotoTips />{botonFoto()}</>}
         </div>
       </div>
     </div>
   );
 }
 
-function Regla() {
-  return (
-    <div className="card" style={{ padding: "12px 14px", margin: 0 }}>
-      <h4 style={{ fontSize: 15, margin: "0 0 4px" }}>Revísalo tú en 10 segundos</h4>
-      <ul className="escaner-ul">
-        <li>Si tiene azúcar, jarabe o miel entre los 3 primeros ingredientes: mejor no.</li>
-        <li>Si tiene sucralosa, aspartame o acesulfame: mejor no.</li>
-        <li>Si dice &quot;hidrogenado&quot; o &quot;parcialmente hidrogenado&quot;: no.</li>
-        <li>Entre menos ingredientes y más los reconozcas, mejor.</li>
-      </ul>
-    </div>
-  );
-}
-
-export function Ficha({ p, r, otro }: { p: ProductoOFF; r: Resultado; otro: () => void }) {
+export function Ficha({ p, r, otro, foto }: { p: ProductoOFF; r: Resultado; otro: () => void; foto?: boolean }) {
   const img = p.image_front_small_url || p.image_front_url;
   const ing = p.ingredients_text_es || p.ingredients_text;
   return (
     <>
       <div className="escaner-prod">
-        {img ? <img src={img} alt="" /> : <div className="escaner-noimg">🛒</div>}
+        {img ? <img src={img} alt="" /> : <div className="escaner-noimg">{foto ? "📸" : "🛒"}</div>}
         <div>
           <b>{nombreProducto(p)}</b>
           <div className="note" style={{ margin: 0 }}>{[p.brands?.split(",")[0], p.quantity].filter(Boolean).join(" · ")}</div>
@@ -190,8 +219,7 @@ export function Ficha({ p, r, otro }: { p: ProductoOFF; r: Resultado; otro: () =
       {r.avisos.length > 0 && <div className="escaner-aviso">⚠️ Contiene {r.avisos.join(", ").toLowerCase()}, que Cecy te pidió evitar.</div>}
       {r.nivel === "sin-datos" ? (
         <>
-          <div className="locked">Este producto todavía no tiene ingredientes en la base de datos, así que no lo puedo calificar.</div>
-          <Regla />
+          <div className="locked">Este producto todavía no tiene ingredientes en la base de datos. Tómale foto a la lista de ingredientes y yo la leo.</div>
         </>
       ) : (
         <>
@@ -223,11 +251,36 @@ export function Ficha({ p, r, otro }: { p: ProductoOFF; r: Resultado; otro: () =
               <p>{ing}</p>
             </details>
           )}
-          {r.pocosDatos && <p className="note" style={{ margin: 0 }}>Faltan los ingredientes de este producto; la calificación es aproximada.</p>}
+          {foto ? <p className="note" style={{ margin: 0 }}>Calificado con la foto de los ingredientes. Sin la tabla nutrimental no puedo revisar cuánta azúcar, sal o grasa trae.</p>
+            : r.pocosDatos && <p className="note" style={{ margin: 0 }}>Faltan los ingredientes de este producto; la calificación es aproximada.</p>}
         </>
       )}
       <button className="btn primary" onClick={otro}>Escanear otro</button>
-      <p className="note" style={{ margin: "0 0 4px", fontSize: 12 }}>Datos de Open Food Facts, una base abierta que llenan personas de todo el mundo. Revisa siempre la etiqueta.</p>
+      {!foto && <p className="note" style={{ margin: "0 0 4px", fontSize: 12 }}>Datos de Open Food Facts, una base abierta que llenan personas de todo el mundo. Revisa siempre la etiqueta.</p>}
+    </>
+  );
+}
+
+function FotoTips() {
+  return (
+    <ul className="escaner-ul note" style={{ margin: 0 }}>
+      <li>Que se vea solo la lista de ingredientes, derecha y de cerca.</li>
+      <li>Con buena luz y sin brillos del empaque.</li>
+    </ul>
+  );
+}
+
+/** La paciente ve lo que se leyó y puede corregirlo antes de calificar. */
+function Revisar({ texto, ok, otra }: { texto: string; ok: (t: string) => void; otra: React.ReactNode }) {
+  const [t, setT] = useState(texto);
+  const corto = t.replace(/[^\p{L}]/gu, "").length < 12;
+  return (
+    <>
+      <p className="note" style={{ margin: 0 }}>Esto leí. Revisa que esté bien y corrige si alguna palabra salió rara.</p>
+      <textarea id="escaner-texto" className="escaner-texto" value={t} onChange={(e) => setT(e.target.value)} rows={7} />
+      {corto && <div className="locked">Casi no se leyó nada. Toma otra foto más de cerca y con buena luz.</div>}
+      <button className="btn primary" disabled={corto} onClick={() => ok(t)}>Calificar</button>
+      {otra}
     </>
   );
 }

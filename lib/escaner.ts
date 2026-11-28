@@ -53,10 +53,10 @@ const POLIOLES = ["e420", "e421", "e953", "e965", "e966", "e967", "e968"]; // so
 
 // Azúcares añadidos (azúcares libres según la OMS), en las etiquetas de ingredientes de Open Food Facts y en texto de varios idiomas.
 const AZUCAR_TAG = /^en:(sugar|cane-sugar|brown-sugar|raw-cane-sugar|white-sugar|beet-sugar|coconut-sugar|caramelised-sugar|invert-sugar|sucrose|dextrose|glucose|fructose|maltose|glucose-syrup|glucose-fructose-syrup|fructose-glucose-syrup|fructose-syrup|corn-syrup|high-fructose-corn-syrup|rice-syrup|agave-syrup|maple-syrup|date-syrup|golden-syrup|invert-sugar-syrup|sugar-syrup|syrup|honey|molasses|cane-molasses|treacle|caramel|malt-extract|barley-malt-extract|concentrated-fruit-juice|fruit-juice-concentrate|concentrated-apple-juice|concentrated-grape-juice|apple-juice-concentrate|grape-juice-concentrate)$/;
-const AZUCAR_TXT = /\b(azucar|azucares|jarabe|sirope|miel|dextrosa|glucosa|fructosa|sacarosa|maltosa|melaza|piloncillo|panela|sugar|syrup|dextrose|glucose|fructose|sucrose|honey|molasses|zucker|sirup|honig|traubenzucker|sucre|sirop|miel|zucchero|sciroppo)\b/;
-const SIN_AZUCAR_TXT = /sin azucar|sugar[- ]free|zuckerfrei|sans sucre/;
+const AZUCAR_TXT = /\b(azucar|azucares|jarabe|sirope|miel|dextrosa|glucosa|fructosa|sacarosa|maltosa|melaza|piloncillo|panela|sugar|syrup|dextrose|glucose|fructose|sucrose|honey|molasses|honig|sucre|sirop|miel|zucchero|sciroppo)\b|zucker|sirup|glukose|fruktose|traubenzucker|invertzucker|dicksaft/;
+const SIN_AZUCAR_TXT = /sin azucar(es)?( anadid[oa]s?)?|sugar[- ]free|no added sugars?|zuckerfrei|ohne zucker(zusatz)?|ohne zuckerzusatz|sans sucres?( ajoutes?)?/g;
 
-const UPF_TXT = /\b(aroma|aromas|saborizante|saborizantes|flavou?r(ing)?s?|arome|natural flavou?rs?|jarabe de maiz|maltodextrin[ae]?|proteina aislada|protein isolate|isolat|almidon modificado|modified starch|starke modifiziert|amidon modifie)\b/;
+const UPF_TXT = /\b(aroma|aromas|saborizante|saborizantes|flavou?r(ing)?s?|aromes?|natural flavou?rs?|jarabe de maiz|maltodextrin[ae]?|proteina aislada|protein isolate|isolat|almidon modificado|modified starch|starke modifiziert|amidon modifie)\b/;
 const HIDROGENADO = /hydrogenat|hidrogenad|gehartet|hydrogene/;
 
 type Ctx = { tags: string[]; add: Set<string>; txt: string; cats: string[] };
@@ -126,8 +126,13 @@ export function calificar(p: ProductoOFF, evitar: string[] = []): Resultado {
   const azucarAnadida = azTags.length > 0 || azTxt;
   const azucares = num(nut["sugars_100g"]);
   if (azucarAnadida) {
-    const alto = beb ? azucares > 5 : azucares > 22.5;
-    malos.push({ t: alto ? "Mucha azúcar añadida" : "Azúcar añadida", d: alto ? `${Math.round(azucares)} g de azúcar por cada 100 ${beb ? "ml" : "g"}. La OMS recomienda menos de 25 g de azúcar libre al día.` : "Aunque sea poca, suma a las 25 g de azúcar libre que la OMS recomienda como máximo al día.", menos: alto ? 30 : 15 });
+    // Sin tabla nutrimental: si un azúcar está entre los 3 primeros ingredientes, es mucha.
+    // (lo que va después de la sal ya es poquito, así que ahí se corta)
+    const tres = c.txt.split(/[,;(]/).slice(0, 3);
+    const iSal = tres.findIndex((x) => /^\s*(sal|salt|salz|sel)\b/.test(x));
+    const primeros = (iSal >= 0 ? tres.slice(0, iSal) : tres).join(" ");
+    const alto = isNaN(azucares) ? AZUCAR_TXT.test(primeros.replace(SIN_AZUCAR_TXT, "")) : beb ? azucares > 5 : azucares > 22.5;
+    malos.push({ t: alto ? "Mucha azúcar añadida" : "Azúcar añadida", d: alto ? `${isNaN(azucares) ? "El azúcar está entre los primeros ingredientes, o sea que es de lo que más tiene" : `${Math.round(azucares)} g de azúcar por cada 100 ${beb ? "ml" : "g"}`}. La OMS recomienda menos de 25 g de azúcar libre al día.` : "Aunque sea poca, suma a las 25 g de azúcar libre que la OMS recomienda como máximo al día.", menos: alto ? 30 : 15 });
   } else if (tieneIngredientes) buenos.push({ t: "Sin azúcar añadida" });
 
   // 3) Edulcorantes
@@ -141,7 +146,8 @@ export function calificar(p: ProductoOFF, evitar: string[] = []): Resultado {
   if (!art.length && !nat && !pol && !azucarAnadida && tieneIngredientes) buenos.push({ t: "Sin edulcorantes" });
 
   // Refrescos, aunque sean "zero": la costumbre de tomar refresco es la que queremos cambiar.
-  if (c.cats.some((x) => /^en:(sodas|carbonated-soft-drinks|colas|energy-drinks|soft-drinks)$/.test(x)))
+  const gasConDulce = /agua carbonatada|carbonated water|kohlensaure|eau gazeifiee|gas carbonico|dioxido de carbono/.test(c.txt) && (azucarAnadida || art.length > 0 || /sucralos|aspartam|acesulfam/.test(c.txt));
+  if (gasConDulce || c.cats.some((x) => /^en:(sodas|carbonated-soft-drinks|colas|energy-drinks|soft-drinks)$/.test(x)))
     malos.push({ t: "Refresco o bebida energética", d: "Mejor agua natural, mineral o con fruta. Los refrescos, aun sin azúcar, se relacionan con más antojos de dulce.", menos: 15 });
 
   // 4) Aditivos con evidencia
@@ -166,7 +172,7 @@ export function calificar(p: ProductoOFF, evitar: string[] = []): Resultado {
   if (refinada) malos.push({ t: "Harina refinada", d: "Sin la fibra del grano entero; sube rápido la glucosa.", menos: 5 });
 
   // 7) Aceite de palma
-  if ((p.ingredients_analysis_tags ?? []).includes("en:palm-oil") || /aceite de palma|palm oil|palmol|huile de palme|palmfett|palmkern/.test(c.txt))
+  if ((p.ingredients_analysis_tags ?? []).includes("en:palm-oil") || /\bpalma\b|palm oil|palmol|huile de palme|palmfett|palmkern|palmiste/.test(c.txt))
     malos.push({ t: "Aceite de palma", d: "Muy alto en grasa saturada y su producción daña los bosques.", menos: 5 });
 
   // 8) Sal y grasa saturada (semáforo del Reino Unido). Sin castigar grasa de lácteos, nueces, huevo, carne o pescado naturales.
@@ -189,6 +195,68 @@ export function calificar(p: ProductoOFF, evitar: string[] = []): Resultado {
   const titulo = { excelente: "¡Excelente!", bueno: "Vale la pena", aveces: "De vez en cuando", no: "Mejor no" }[nivel];
   malos.sort((a, b) => (b.menos ?? 0) - (a.menos ?? 0));
   return { score, nivel, titulo, malos, buenos, avisos, pocosDatos: !tieneIngredientes };
+}
+
+
+// ── Lectura de la etiqueta con foto (cuando el producto no está en la base) ──
+// Nombres de aditivos en español, inglés, alemán y francés -> su número E, para usar las mismas reglas.
+const ADITIVOS_TXT: [RegExp, string][] = [
+  [/sucralos/, "e955"], [/aspartam/, "e951"], [/acesulfam/, "e950"], [/sacarina|saccharin/, "e954"], [/ciclamat|cyclamat/, "e952"],
+  [/neotam/, "e961"], [/advantam/, "e969"], [/stevi|steviol|rebaudios/, "e960"],
+  [/eritritol|erythrit/, "e968"], [/maltitol/, "e965"], [/sorbitol/, "e420"], [/xilitol|xylit/, "e967"], [/isomalt/, "e953"], [/manitol|mannit/, "e421"],
+  [/dioxido de titanio|titanium dioxide|titandioxid|dioxyde de titane/, "e171"],
+  [/nitrito|nitrite|nitrit\b|nitrat/, "e250"],
+  [/tartrazin|amarillo 5|yellow 5/, "e102"], [/amarillo ocaso|sunset yellow|gelborange|jaune orange|amarillo 6|yellow 6/, "e110"],
+  [/rojo allura|allura red|allurarot|rojo 40|red 40/, "e129"], [/azorrubin|carmoisin|azorubin/, "e122"], [/ponceau|rojo cochinilla a|cochenillerot a/, "e124"], [/amarillo de quinoleina|quinoline yellow|chinolingelb|jaune de quinoleine/, "e104"],
+  [/caramelo (iv|4|de sulfito amonico)|caramel (iv|colou?r iv)|ammoniak-sulfit|caramel au sulfite d'ammonium/, "e150d"],
+  [/\bbha\b|butilhidroxianisol|butylated hydroxyanisole|butylhydroxyanisol/, "e320"], [/\bbht\b|butilhidroxitolueno|butylated hydroxytoluene|butylhydroxytoluol/, "e321"],
+  [/carboximetilcelulosa|carboxymethyl ?cellulose|carboxymethylcellulose|carmelosa/, "e466"], [/polisorbato|polysorbat/, "e433"],
+  [/mono ?y ?digliceridos|mono- ?(and|y|und|et) ?digly|monoglicerido|mono- und diglyceride|mono- et diglycerides/, "e471"],
+  [/estearoil lactilato|stearoyl lactylate|stearoyl-2-lactylat/, "e481"],
+  [/carragen|carrageen|carraghenan/, "e407"],
+  [/fosfato|phosphate|phosphat|acido fosforico|phosphoric acid|phosphorsaure|acide phosphorique|polifosfat|polyphosphat|difosfat|diphosphat/, "e451"],
+];
+
+/** Números E escritos en la etiqueta (E 330, E-471, e150d) y nombres de aditivos. */
+export function aditivosDeTexto(texto: string): string[] {
+  const t = n(texto);
+  const out = new Set<string>();
+  for (const m of t.matchAll(/\be ?-?(\d{3,4})( ?[a-f]|i{1,3}\b)?/g)) out.add("e" + m[1] + (m[2]?.trim().match(/^[a-f]$/) ? m[2].trim() : ""));
+  for (const [r, e] of ADITIVOS_TXT) if (r.test(t)) out.add(e);
+  // Los números con letra también cuentan como el número base (e150d -> e150d y e150)
+  return [...out];
+}
+
+const ALERG_TXT: Record<string, RegExp> = {
+  "en:gluten": /trigo|cebada|centeno|espelta|wheat|barley|\brye\b|spelt|weizen|gerste|roggen|dinkel|\bble\b|orge|seigle|epeautre|gluten/,
+  "en:peanuts": /cacahuate|cacahuete|\bmani\b|peanut|erdnuss|arachide/,
+  "en:nuts": /almendra|avellana|nuez|nueces|anacardo|pistach|macadamia|almond|hazelnut|walnut|cashew|pecan|mandel|haselnuss|walnuss|amande|noisette|noix/,
+  "en:soybeans": /soya|soja|\bsoy\b/,
+  "en:eggs": /huevo|\begg|\beier?\b|\boeuf/,
+  "en:crustaceans": /camaron|langost|cangrejo|shrimp|prawn|crab|lobster|garnele|krebs|crevette|crabe|homard/,
+  "en:fish": /pescado|atun|salmon|anchoa|\bfish\b|tuna|anchov|fisch|thunfisch|poisson|thon/,
+};
+
+/** Limpia el texto que sale de la foto: une renglones y quita lo que va antes de "Ingredientes:". */
+export function limpiarTextoEtiqueta(texto: string) {
+  let t = texto.replace(/-\n(?=\p{Ll})/gu, "").replace(/\s*\n\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+  const m = t.match(/(ingredientes|ingredients|zutaten|ingr[ée]dients)\s*[:;.]?\s*/i);
+  if (m && m.index !== undefined) t = t.slice(m.index + m[0].length);
+  // Lo que suele venir después de la lista y ya no son ingredientes
+  const fin = t.search(/(informaci[oó]n nutrimental|informaci[oó]n nutricional|nutrition facts|n[aä]hrwert|valeurs nutritionnelles|valeur nutritionnelle|consumir preferentemente|consumir antes|best before|mindestens haltbar|[àaÀA] consommer|contenido neto|net wt|hecho en m|made in|elaborado por|hergestellt)/i);
+  if (fin > 20) t = t.slice(0, fin);
+  return t.trim();
+}
+
+/** Calificación solo con la lista de ingredientes (foto de la etiqueta). Sin tabla nutrimental, así que no revisa sal ni grasa. */
+export function calificarTexto(texto: string, evitar: string[] = []): Resultado {
+  const t = n(texto);
+  const allergens_tags = Object.entries(ALERG_TXT).filter(([, r]) => r.test(t)).map(([k]) => k);
+  if (allergens_tags.includes("en:crustaceans")) allergens_tags.push("en:molluscs");
+  const partes = texto.split(/[,;]|\by\b|\band\b/).map((x) => x.trim()).filter((x) => x.length > 1);
+  const p: ProductoOFF = { ingredients_text: texto, additives_tags: aditivosDeTexto(texto).map((e) => "en:" + e), allergens_tags, ingredients_n: partes.length || undefined };
+  const r = calificar(p, evitar);
+  return { ...r, pocosDatos: true };
 }
 
 const CAMPOS = "code,product_name,product_name_es,brands,quantity,image_front_small_url,image_front_url,nova_group,additives_tags,ingredients_tags,ingredients_text,ingredients_text_es,ingredients_n,ingredients_analysis_tags,allergens_tags,traces_tags,categories_tags,nutriments";

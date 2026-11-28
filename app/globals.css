@@ -659,3 +659,6 @@ td.rojo{color:var(--warn);font-weight:700}
 .marcas-cat h5{margin:0 0 4px;font-size:14px}
 .marcas-row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
 .marcas-row small{color:var(--muted)}
+.escaner-fotobtn{display:block;text-align:center;cursor:pointer}
+.escaner-prog{background:var(--line);margin-top:10px;color:var(--accent)}
+.escaner-texto{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:15px;line-height:1.45;background:var(--bg);color:inherit;resize:vertical}
