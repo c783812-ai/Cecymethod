@@ -662,3 +662,12 @@ td.rojo{color:var(--warn);font-weight:700}
 .escaner-fotobtn{display:block;text-align:center;cursor:pointer}
 .escaner-prog{background:var(--line);margin-top:10px;color:var(--accent)}
 .escaner-texto{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:15px;line-height:1.45;background:var(--bg);color:inherit;resize:vertical}
+.escaner-fav{background:none;border:1px solid var(--line);border-radius:999px;width:42px;height:42px;font-size:20px;flex:none;cursor:pointer}
+.escaner-fav.on{background:var(--pink)}
+.escaner-sug{background:var(--ok-bg);border-radius:14px;padding:12px 14px;display:grid;gap:6px;font-size:14.5px}
+.escaner-sug b{color:var(--ok)}
+.escaner-sugrow{display:grid}
+.escaner-sugrow small{color:var(--muted)}
+.prodbueno{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+.prodbueno img,.prodbueno .escaner-noimg{width:56px;height:56px;object-fit:contain;border-radius:10px;background:var(--bg)}
+@media (max-width:560px){.prodbueno{grid-template-columns:48px 1fr}.prodbueno form{grid-column:1/-1}}

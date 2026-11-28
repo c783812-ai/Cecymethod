@@ -16,6 +16,7 @@ export default async function ConsultorioLayout({ children }: { children: React.
           <Link href="/consultorio/pagos">Pagos</Link>
           <Link href="/consultorio/mes">Mi mes</Link>
           <Link href="/consultorio/alimentos">Alimentos</Link>
+          <Link href="/consultorio/productos">Súper</Link>
           <Link href="/consultorio/videos">Videos</Link>
           <Link href="/" target="_blank">Mi página</Link>
           <form action="/salir" method="post"><button className="btn" style={{ padding: "6px 12px" }}>Salir</button></form>

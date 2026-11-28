@@ -4,20 +4,31 @@ import { buscarProducto, calificar, calificarTexto, limpiarTextoEtiqueta, nombre
 import { idiomasPara, leerFoto } from "@/lib/ocr";
 import { useAjustesApp } from "./guardado";
 import { useAjustes } from "@/lib/paciente";
+import { sugerencias } from "@/lib/marcas";
+import { supabaseBrowser } from "@/lib/supabase/client";
 
 type Visto = { code: string; nombre: string; marca?: string; score: number; nivel: Resultado["nivel"] };
 const HIST = "escaner-historial";
 
-function leerHist(): Visto[] {
-  try { return JSON.parse(localStorage.getItem(HIST) || "[]"); } catch { return []; }
+const FAV = "escaner-favoritos";
+function leerHist(clave = HIST): Visto[] {
+  try { return JSON.parse(localStorage.getItem(clave) || "[]"); } catch { return []; }
 }
+const leerFav = () => leerHist(FAV);
 
 /** Tarjeta del escáner arriba de la lista del súper. */
 export default function Escaner() {
   const [abierto, setAbierto] = useState(false);
   const [hist, setHist] = useState<Visto[]>([]);
+  const [favs, setFavs] = useState<Visto[]>([]);
   const [codigoInicial, setCodigoInicial] = useState<string | null>(null);
-  useEffect(() => setHist(leerHist()), [abierto]);
+  useEffect(() => { setHist(leerHist()); setFavs(leerFav()); }, [abierto]);
+  const fila = (h: Visto) => (
+    <button key={h.code} className="escaner-hrow" onClick={() => { setCodigoInicial(h.code); setAbierto(true); }}>
+      <span className={`escaner-mini n-${h.nivel}`}>{h.score}</span>
+      <span className="nm">{h.nombre}{h.marca ? <small> · {h.marca}</small> : null}</span>
+    </button>
+  );
   return (
     <>
       <div className="card escaner-card">
@@ -29,15 +40,16 @@ export default function Escaner() {
           </div>
         </div>
         <button className="btn primary" style={{ width: "100%", marginTop: 10 }} onClick={() => { setCodigoInicial(null); setAbierto(true); }}>Escanear un producto</button>
-        {hist.length > 0 && (
+        {favs.length > 0 && (
+          <div className="escaner-hist">
+            <div className="eyebrow" style={{ marginTop: 10 }}>❤ Mis favoritos del súper</div>
+            {favs.map(fila)}
+          </div>
+        )}
+        {hist.filter((h) => !favs.some((f) => f.code === h.code)).length > 0 && (
           <div className="escaner-hist">
             <div className="eyebrow" style={{ marginTop: 10 }}>Lo último que escaneaste</div>
-            {hist.slice(0, 4).map((h) => (
-              <button key={h.code} className="escaner-hrow" onClick={() => { setCodigoInicial(h.code); setAbierto(true); }}>
-                <span className={`escaner-mini n-${h.nivel}`}>{h.score}</span>
-                <span className="nm">{h.nombre}{h.marca ? <small> · {h.marca}</small> : null}</span>
-              </button>
-            ))}
+            {hist.filter((h) => !favs.some((f) => f.code === h.code)).slice(0, 4).map(fila)}
           </div>
         )}
       </div>
@@ -51,13 +63,12 @@ export type Estado = { k: "camara" } | { k: "buscando"; code: string } | { k: "l
 
 export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; codigoInicial: string | null; demo?: Estado }) {
   const { evitar } = useAjustes();
+  const [aj] = useAjustesApp();
   const [st, setSt] = useState<Estado>(demo ?? { k: "camara" });
   const [manual, setManual] = useState("");
   const [camErr, setCamErr] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
-  const [aj] = useAjustesApp();
-
   // Plan B: foto de la lista de ingredientes, leída en el teléfono.
   const conFoto = async (f: File | undefined) => {
     if (!f) return;
@@ -91,12 +102,18 @@ export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; co
       if (!p) return setSt({ k: "noesta", code });
       const r = calificar(p, evitar?.grupos ?? []);
       setSt({ k: "listo", p, r });
+      // Los que salen bien se anotan (sin datos de la paciente) para que Cecy los agregue a la lista de alimentos.
+      if (r.score >= 75 && p.code) {
+        try {
+          supabaseBrowser().rpc("registrar_producto", { p_codigo: p.code, p_nombre: nombreProducto(p), p_marca: p.brands?.split(",")[0]?.trim() ?? null, p_cantidad: p.quantity ?? null, p_pais: aj.pais || null, p_score: r.score, p_nova: p.nova_group ?? null, p_ingredientes: p.ingredients_text_es || p.ingredients_text || null, p_imagen: p.image_front_small_url ?? null }).then(() => {}, () => {});
+        } catch {}
+      }
       if (r.nivel !== "sin-datos") {
         const v: Visto = { code: p.code ?? code, nombre: nombreProducto(p), marca: p.brands?.split(",")[0]?.trim(), score: r.score, nivel: r.nivel };
         try { localStorage.setItem(HIST, JSON.stringify([v, ...leerHist().filter((x) => x.code !== v.code)].slice(0, 12))); } catch {}
       }
     } catch { setSt({ k: "error", code }); }
-  }, [evitar]);
+  }, [evitar, aj.pais]);
 
   useEffect(() => { if (codigoInicial) consultar(codigoInicial); }, [codigoInicial, consultar]);
 
@@ -207,14 +224,29 @@ export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; co
 export function Ficha({ p, r, otro, foto }: { p: ProductoOFF; r: Resultado; otro: () => void; foto?: boolean }) {
   const img = p.image_front_small_url || p.image_front_url;
   const ing = p.ingredients_text_es || p.ingredients_text;
+  const [aj] = useAjustesApp();
+  const [fav, setFav] = useState(false);
+  useEffect(() => { setFav(!!p.code && leerFav().some((f) => f.code === p.code)); }, [p.code]);
+  const toggleFav = () => {
+    if (!p.code) return;
+    const v: Visto = { code: p.code, nombre: nombreProducto(p), marca: p.brands?.split(",")[0]?.trim(), score: r.score, nivel: r.nivel };
+    const lista = leerFav().filter((f) => f.code !== p.code);
+    try { localStorage.setItem(FAV, JSON.stringify(fav ? lista : [v, ...lista].slice(0, 30))); } catch {}
+    setFav(!fav);
+  };
+  const malo = r.nivel === "aveces" || r.nivel === "no";
+  const sug = malo ? sugerencias([...(p.categories_tags ?? []), nombreProducto(p)].join(" "), aj.pais ?? "") : null;
   return (
     <>
       <div className="escaner-prod">
         {img ? <img src={img} alt="" /> : <div className="escaner-noimg">{foto ? "📸" : "🛒"}</div>}
-        <div>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <b>{nombreProducto(p)}</b>
           <div className="note" style={{ margin: 0 }}>{[p.brands?.split(",")[0], p.quantity].filter(Boolean).join(" · ")}</div>
         </div>
+        {p.code && r.nivel !== "sin-datos" && (
+          <button className={`escaner-fav ${fav ? "on" : ""}`} onClick={toggleFav} aria-pressed={fav} aria-label={fav ? "Quitar de favoritos" : "Guardar en favoritos"}>{fav ? "❤️" : "🤍"}</button>
+        )}
       </div>
       {r.avisos.length > 0 && <div className="escaner-aviso">⚠️ Contiene {r.avisos.join(", ").toLowerCase()}, que Cecy te pidió evitar.</div>}
       {r.nivel === "sin-datos" ? (
@@ -243,6 +275,12 @@ export function Ficha({ p, r, otro, foto }: { p: ProductoOFF; r: Resultado; otro
           {r.buenos.length > 0 && (
             <div className="escaner-lista">
               {r.buenos.map((m) => <div key={m.t} className="escaner-item bueno"><span>↑ {m.t}</span></div>)}
+            </div>
+          )}
+          {sug && (
+            <div className="escaner-sug">
+              <b>💡 Te sugiero mejor</b>
+              {sug.xs.map((m) => <div key={m.n} className="escaner-sugrow">{sug.cat.ic} {m.n}<small>Etiqueta: {m.ing}</small></div>)}
             </div>
           )}
           {ing && (
