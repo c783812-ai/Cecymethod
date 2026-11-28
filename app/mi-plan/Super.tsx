@@ -56,6 +56,16 @@ export default function Super({ plan, cambios, orden, planId }: { plan: Plan; ca
   }, [plan, cambios, orden, modo, dia, dias]);
 
   const mult = modo === "mes" ? 4 : 1;
+  // La lista como texto para WhatsApp: solo lo que falta por comprar (si ya palomeó todo, la lista completa).
+  const textoLista = () => {
+    const faltan = grupos.some(([, xs]) => xs.some(({ a }) => !hecho[a.id]));
+    const periodo = modo === "dia" ? `del ${dia.toLowerCase()}` : modo === "semana" ? "de la semana" : "del mes";
+    const partes = grupos.map(([n, xs]) => {
+      const ys = xs.filter(({ a }) => !faltan || !hecho[a.id]);
+      return ys.length ? `*${n}*\n${ys.map(({ a, x }) => `• ${a.n}: ${cantidad(a, x * mult)}`).join("\n")}` : "";
+    }).filter(Boolean);
+    return `🛒 Mi lista del súper ${periodo}\n\n${partes.join("\n\n")}\n\nHecha con mi app de Cecy Method 💛`;
+  };
   return (
     <>
       <Escaner />
@@ -89,6 +99,9 @@ export default function Super({ plan, cambios, orden, planId }: { plan: Plan; ca
           ))}
         </div>
       ))}
+      {grupos.length > 0 && (
+        <a className="btn primary superwa" href={`https://wa.me/?text=${encodeURIComponent(textoLista())}`} target="_blank" rel="noopener">Compartir mi lista por WhatsApp</a>
+      )}
       {sinIngredientes.length > 0 && (
         <p className="note" style={{ margin: 0 }}>No se suman porque no tienen ingredientes con cantidad: {sinIngredientes.join(", ")}.</p>
       )}

@@ -40,7 +40,7 @@ export function evitarDe(plan?: { evitar?: string[]; evitar_otros?: string[] } |
 // Palabras que la app dice en femenino; para un paciente hombre se cambian así.
 const MASC: [RegExp, string][] = [
   [/\bAnsiosa\b/g, "Ansioso"], [/\bCansada\b/g, "Cansado"], [/\bSaciada\b/g, "Saciado"], [/\bEstreñida\b/g, "Estreñido"], [/\bestreñida\b/g, "estreñido"],
-  [/\bcontenta\b/g, "contento"], [/\bTodas hacemos\b/g, "Todos hacemos"],
+  [/\bcontenta\b/g, "contento"], [/\bBienvenida a\b/g, "Bienvenido a"], [/\bTodas hacemos\b/g, "Todos hacemos"],
   [/‍♀️/g, ""], [/‍♀/g, ""],
 ];
 /** El texto como se le dice a esta persona: igual para ellas, en masculino para ellos. */

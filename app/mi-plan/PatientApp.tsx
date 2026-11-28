@@ -99,6 +99,7 @@ export default function PatientApp(props: {
           <div className="ph-body">
             {!vistaPrevia && <SinInternet />}
             {!vistaPrevia && plan && <Guia />}
+            {tab === "hoy" && !vistaPrevia && props.ciclo?.length ? <NuevoMes ciclo={props.ciclo} ver={() => setTab("rutina")} /> : null}
             {tab === "hoy" && <Hoy p={p} plan={plan} planExiste={props.planExiste} planId={props.planId} planDesde={props.planDesde} cambios={cambios} orden={orden} diario={diario} gustos={gustos} instalar={!vistaPrevia} pagos={props.pagos ?? null} amigas={props.amigas ?? null} />}
             {tab === "registro" && <>{remoto && <Recordatorio pid={p.id} clave={props.clavePush ?? null} />}<Logros diario={diario[0]} vasos={plan?.agua || 8} /><Estadisticas diario={diario[0]} vasos={plan?.agua || 8} /><RegistroHoy diario={diario} vasos={plan?.agua || 8} /></>}
             {tab === "super" && (plan ? <Super plan={plan} cambios={cambios[0]} orden={orden[0]} planId={props.planId} /> : <Locked planExiste={props.planExiste} />)}
@@ -383,6 +384,39 @@ function Regreso({ nombre, ultima }: { nombre: string; ultima: string | null }) 
       <h4 style={{ margin: 0 }}>¡Qué gusto verte, {nombre.split(" ")[0]}! 💛</h4>
       <p className="note" style={{ margin: "4px 0 10px" }}>Unos días fuera no borran tu avance. Lo importante es retomar: empieza hoy con tu siguiente comida y tu registro.</p>
       <button className="btn primary" style={{ width: "100%" }} onClick={cerrar}>Retomar hoy</button>
+    </div>
+  );
+}
+
+/** "¡Nueva rutina del mes!": sale la primera vez que abre la app en los primeros 10 días de cada mes, hasta que la cierra. */
+function NuevoMes({ ciclo, ver }: { ciclo: Rutina[]; ver: () => void }) {
+  const t = useG();
+  const [info, setInfo] = useState<{ mes: number; nuevos: number; r: Rutina; clave: string } | null>(null);
+  useEffect(() => {
+    const hoy = new Date();
+    if (hoy.getDate() > 10) return;
+    const mes = mesDelCiclo(hoy, ciclo.length);
+    const antes = mesDelCiclo(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15), ciclo.length);
+    if (mes === antes) return; // mientras no cambia la rutina (octubre y noviembre son el Mes 1)
+    const clave = `${hoy.getFullYear()}-${hoy.getMonth() + 1}`;
+    try { if (localStorage.getItem("nuevo-mes-visto") === clave) return; } catch {}
+    const nombres = (r: Rutina) => new Set(r.dias.flatMap((d) => d.ejercicios.flatMap((f) => [f.a, f.b, f.c].map((x) => x?.nombre).filter(Boolean))));
+    const ya = nombres(ciclo[antes]);
+    const nuevos = [...nombres(ciclo[mes])].filter((x) => !ya.has(x)).length;
+    setInfo({ mes, nuevos, r: ciclo[mes], clave });
+  }, [ciclo]);
+  if (!info) return null;
+  const cerrar = () => { try { localStorage.setItem("nuevo-mes-visto", info.clave); } catch {} setInfo(null); };
+  const mesNombre = new Date().toLocaleDateString("es-MX", { month: "long" });
+  return (
+    <div className="card nuevomes">
+      <div className="eyebrow">{t(`🎉 Bienvenida a ${mesNombre}`)}</div>
+      <h4 style={{ margin: "2px 0 4px" }}>¡Nueva rutina del mes!</h4>
+      <p className="note" style={{ margin: "0 0 10px" }}>{t("Todas hacemos")} el Mes {info.mes + 1}: {info.r.titulo.toLowerCase()}, {info.r.subtitulo}.{info.nuevos ? ` Trae ${info.nuevos} ejercicios nuevos.` : ""} Empieza con el Día 1 y anota tus pesos para ver cómo avanzas.</p>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button className="btn primary" style={{ flex: 1 }} onClick={() => { cerrar(); ver(); }}>Ver mi rutina</button>
+        <button className="btn" onClick={cerrar}>Luego</button>
+      </div>
     </div>
   );
 }
