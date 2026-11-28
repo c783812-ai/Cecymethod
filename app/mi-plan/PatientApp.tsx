@@ -101,7 +101,8 @@ export default function PatientApp(props: {
             {!vistaPrevia && plan && <Guia />}
             {tab === "hoy" && !vistaPrevia && props.ciclo?.length ? <NuevoMes ciclo={props.ciclo} ver={() => setTab("rutina")} /> : null}
             {tab === "hoy" && <Hoy p={p} plan={plan} planExiste={props.planExiste} planId={props.planId} planDesde={props.planDesde} cambios={cambios} orden={orden} diario={diario} gustos={gustos} instalar={!vistaPrevia} pagos={props.pagos ?? null} amigas={props.amigas ?? null} />}
-            {tab === "registro" && <>{remoto && <Recordatorio pid={p.id} clave={props.clavePush ?? null} />}<Logros diario={diario[0]} vasos={plan?.agua || 8} /><Estadisticas diario={diario[0]} vasos={plan?.agua || 8} /><RegistroHoy diario={diario} vasos={plan?.agua || 8} /></>}
+            {tab === "registro" && !plan && <Locked planExiste={props.planExiste} />}
+            {tab === "registro" && plan && <>{remoto && <Recordatorio pid={p.id} clave={props.clavePush ?? null} />}<Logros diario={diario[0]} vasos={plan?.agua || 8} /><Estadisticas diario={diario[0]} vasos={plan?.agua || 8} /><RegistroHoy diario={diario} vasos={plan?.agua || 8} /></>}
             {tab === "super" && (plan ? <Super plan={plan} cambios={cambios[0]} orden={orden[0]} planId={props.planId} /> : <Locked planExiste={props.planExiste} />)}
             {tab === "suple" && (p.suplementos_visible ? <Suplementos recomendados={plan?.suplementos ?? []} /> : <PorAbrir />)}
             {tab === "rutina" && <RutinaView rutina={rutina} ciclo={props.ciclo ?? null} videos={videos} pid={p.id} remoto={remoto} />}
@@ -153,8 +154,8 @@ function Whats() {
 function Locked({ planExiste }: { planExiste: boolean }) {
   return (
     <div className="locked">
-      {planExiste ? "Cecy todavía no comparte tu plan aquí." : "Tu plan llega 2 o 3 días después de tu primera consulta."}
-      <br />Si tienes dudas, escríbele por WhatsApp.
+      {planExiste ? "Tu plan no está activo en este momento." : "Tu plan llega 2 o 3 días después de tu primera consulta."}
+      <br />{planExiste ? "Si ya terminó, escríbele a Cecy por WhatsApp para renovarlo." : "Si tienes dudas, escríbele por WhatsApp."}
     </div>
   );
 }
