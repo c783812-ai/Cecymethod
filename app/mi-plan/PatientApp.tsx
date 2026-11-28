@@ -106,7 +106,7 @@ export default function PatientApp(props: {
             {tab === "suple" && (p.suplementos_visible ? <Suplementos recomendados={plan?.suplementos ?? []} /> : <PorAbrir />)}
             {tab === "rutina" && <RutinaView rutina={rutina} ciclo={props.ciclo ?? null} videos={videos} pid={p.id} remoto={remoto} />}
             {!vistaPrevia && (
-              <form action="/salir" method="post" style={{ textAlign: "center" }} onSubmit={(e) => { if (!confirm("¿De verdad quieres cerrar sesión? Para volver a entrar necesitas el enlace de tu correo.")) e.preventDefault(); }}>
+              <form action="/salir" method="post" style={{ textAlign: "center" }} onSubmit={(e) => { if (!confirm("¿Seguro que quieres cerrar sesión? Para volver a entrar necesitas el enlace de tu correo.")) e.preventDefault(); }}>
                 <button className="btn" style={{ fontSize: 13, padding: "6px 12px" }}>Cerrar sesión</button>
               </form>
             )}
