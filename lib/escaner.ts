@@ -1,3 +1,4 @@
+import { EVITAR } from "./paciente";
 // Escáner del súper: le da a un producto (datos de Open Food Facts) una calificación de 0 a 100 con las reglas de Cecy.
 // Reglas basadas en evidencia; cada una dice por qué en lenguaje sencillo. Todo se calcula en el teléfono de la paciente.
 
@@ -83,7 +84,7 @@ export function nombreProducto(p: ProductoOFF) {
 }
 
 /** Calificación del producto. `evitar` = grupos del plan (lib/paciente.ts EVITAR). */
-export function calificar(p: ProductoOFF, evitar: string[] = []): Resultado {
+export function calificar(p: ProductoOFF, evitar: string[] = [], otros: string[] = []): Resultado {
   const c: Ctx = {
     tags: p.ingredients_tags ?? [],
     add: new Set((p.additives_tags ?? []).map((t) => t.replace(/^en:/, "").toLowerCase())),
@@ -100,9 +101,19 @@ export function calificar(p: ProductoOFF, evitar: string[] = []): Resultado {
   // Avisos personales: no cambian la calificación, pero se ven primero.
   const avisos: string[] = [];
   const alerg = new Set([...(p.allergens_tags ?? []), ...(p.traces_tags ?? [])]);
+  // Lo que dice la etiqueta (nombre + ingredientes) para buscar lo que Cecy le pidió evitar
+  const etiqueta = `${p.product_name_es || p.product_name || ""} ${p.ingredients_text_es || p.ingredients_text || ""}`;
+  const etiquetaN = n(etiqueta);
   for (const g of evitar) {
     const a = ALERGENOS[g];
-    if (a && a.tags.some((t) => alerg.has(t)) && !avisos.includes(a.nombre)) avisos.push(a.nombre);
+    const grupo = EVITAR.find((e) => e.id === g);
+    const nombre = a?.nombre ?? grupo?.nombre.replace(/\s*\(.*\)$/, "") ?? g;
+    const hay = (a && a.tags.some((t) => alerg.has(t))) || (grupo && etiqueta.trim() && grupo.r.test(etiqueta));
+    if (hay && !avisos.includes(nombre)) avisos.push(nombre);
+  }
+  for (const w of otros) {
+    const wn = n(w.trim());
+    if (wn.length >= 3 && etiquetaN.includes(wn) && !avisos.includes(w.trim())) avisos.push(w.trim());
   }
 
   // Alcohol: no vale la pena, punto.
@@ -249,13 +260,13 @@ export function limpiarTextoEtiqueta(texto: string) {
 }
 
 /** Calificación solo con la lista de ingredientes (foto de la etiqueta). Sin tabla nutrimental, así que no revisa sal ni grasa. */
-export function calificarTexto(texto: string, evitar: string[] = []): Resultado {
+export function calificarTexto(texto: string, evitar: string[] = [], otros: string[] = []): Resultado {
   const t = n(texto);
   const allergens_tags = Object.entries(ALERG_TXT).filter(([, r]) => r.test(t)).map(([k]) => k);
   if (allergens_tags.includes("en:crustaceans")) allergens_tags.push("en:molluscs");
   const partes = texto.split(/[,;]|\by\b|\band\b/).map((x) => x.trim()).filter((x) => x.length > 1);
   const p: ProductoOFF = { ingredients_text: texto, additives_tags: aditivosDeTexto(texto).map((e) => "en:" + e), allergens_tags, ingredients_n: partes.length || undefined };
-  const r = calificar(p, evitar);
+  const r = calificar(p, evitar, otros);
   return { ...r, pocosDatos: true };
 }
 

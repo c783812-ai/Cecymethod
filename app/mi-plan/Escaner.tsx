@@ -61,11 +61,12 @@ export default function Escaner() {
 export type Estado = { k: "camara" } | { k: "buscando"; code: string } | { k: "listo"; p: ProductoOFF; r: Resultado; foto?: boolean } | { k: "noesta"; code: string } | { k: "error"; code: string }
   | { k: "leyendo"; x: number; paso: string } | { k: "revisar"; texto: string } | { k: "fotoerror" };
 
-export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; codigoInicial: string | null; demo?: Estado }) {
+export function Hoja({ onClose, codigoInicial, demo, demoPrevio }: { onClose: () => void; codigoInicial: string | null; demo?: Estado; demoPrevio?: { p: ProductoOFF; r: Resultado } }) {
   const { evitar } = useAjustes();
   const [aj] = useAjustesApp();
   const [st, setSt] = useState<Estado>(demo ?? { k: "camara" });
   const [manual, setManual] = useState("");
+  const [previo, setPrevio] = useState<{ p: ProductoOFF; r: Resultado } | null>(demoPrevio ?? null); // para comparar dos productos
   const [camErr, setCamErr] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -81,7 +82,7 @@ export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; co
   };
   const calificarFoto = (texto: string) => {
     const t = texto.trim();
-    const r = calificarTexto(t, evitar?.grupos ?? []);
+    const r = calificarTexto(t, evitar?.grupos ?? [], evitar?.otros ?? []);
     setSt({ k: "listo", p: { product_name: "Producto de tu foto", ingredients_text: t }, r, foto: true });
   };
   const botonFoto = (txt = "📸 Tomar foto de los ingredientes", primario = true) => (
@@ -100,7 +101,7 @@ export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; co
     try {
       const p = await buscarProducto(code);
       if (!p) return setSt({ k: "noesta", code });
-      const r = calificar(p, evitar?.grupos ?? []);
+      const r = calificar(p, evitar?.grupos ?? [], evitar?.otros ?? []);
       setSt({ k: "listo", p, r });
       // Los que salen bien se anotan (sin datos de la paciente) para que Cecy los agregue a la lista de alimentos.
       if (r.score >= 75 && p.code) {
@@ -164,7 +165,7 @@ export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; co
         <div className="sheet-head">
           <div>
             <div className="eyebrow">📷 Escáner del súper</div>
-            <h3>{st.k === "listo" ? "Esto es lo que encontré" : st.k === "leyendo" || st.k === "revisar" || st.k === "fotoerror" ? "Ingredientes de tu foto" : "Apunta al código de barras"}</h3>
+            <h3>{st.k === "listo" ? (previo ? "¿Cuál te conviene más?" : "Esto es lo que encontré") : previo && st.k === "camara" ? "Escanea el segundo producto" : st.k === "leyendo" || st.k === "revisar" || st.k === "fotoerror" ? "Ingredientes de tu foto" : "Apunta al código de barras"}</h3>
           </div>
           <button className="btn" onClick={onClose} aria-label="Cerrar">✕</button>
         </div>
@@ -213,7 +214,9 @@ export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; co
               {botonFoto("📸 Intentar otra vez")}
             </>
           )}
-          {st.k === "listo" && <Ficha p={st.p} r={st.r} foto={st.foto} otro={() => setSt({ k: "camara" })} />}
+          {st.k === "listo" && previo && <Comparar a={previo} b={{ p: st.p, r: st.r }} />}
+          {st.k === "listo" && <Ficha p={st.p} r={st.r} foto={st.foto} otro={() => { setPrevio(null); setSt({ k: "camara" }); }}
+            comparar={!previo && st.r.nivel !== "sin-datos" ? () => { setPrevio({ p: st.p, r: st.r }); setSt({ k: "camara" }); } : undefined} />}
           {st.k === "listo" && st.r.nivel === "sin-datos" && <><FotoTips />{botonFoto()}</>}
         </div>
       </div>
@@ -221,7 +224,7 @@ export function Hoja({ onClose, codigoInicial, demo }: { onClose: () => void; co
   );
 }
 
-export function Ficha({ p, r, otro, foto }: { p: ProductoOFF; r: Resultado; otro: () => void; foto?: boolean }) {
+export function Ficha({ p, r, otro, foto, comparar }: { p: ProductoOFF; r: Resultado; otro: () => void; foto?: boolean; comparar?: () => void }) {
   const img = p.image_front_small_url || p.image_front_url;
   const ing = p.ingredients_text_es || p.ingredients_text;
   const [aj] = useAjustesApp();
@@ -248,7 +251,7 @@ export function Ficha({ p, r, otro, foto }: { p: ProductoOFF; r: Resultado; otro
           <button className={`escaner-fav ${fav ? "on" : ""}`} onClick={toggleFav} aria-pressed={fav} aria-label={fav ? "Quitar de favoritos" : "Guardar en favoritos"}>{fav ? "❤️" : "🤍"}</button>
         )}
       </div>
-      {r.avisos.length > 0 && <div className="escaner-aviso">⚠️ Contiene {r.avisos.join(", ").toLowerCase()}, que Cecy te pidió evitar.</div>}
+      {r.avisos.length > 0 && <div className="escaner-aviso">⚠️ Ojo: contiene {r.avisos.join(", ").toLowerCase()}, que Cecy te pidió evitar{r.score >= 75 ? ", aunque salga bien calificado" : ""}.</div>}
       {r.nivel === "sin-datos" ? (
         <>
           <div className="locked">Este producto todavía no tiene ingredientes en la base de datos. Tómale foto a la lista de ingredientes y yo la leo.</div>
@@ -294,6 +297,7 @@ export function Ficha({ p, r, otro, foto }: { p: ProductoOFF; r: Resultado; otro
         </>
       )}
       <button className="btn primary" onClick={otro}>Escanear otro</button>
+      {comparar && <button className="btn" onClick={comparar}>⚖️ Comparar con otro producto</button>}
       {!foto && <p className="note" style={{ margin: "0 0 4px", fontSize: 12 }}>Datos de Open Food Facts, una base abierta que llenan personas de todo el mundo. Revisa siempre la etiqueta.</p>}
     </>
   );
@@ -320,5 +324,29 @@ function Revisar({ texto, ok, otra }: { texto: string; ok: (t: string) => void; 
       <button className="btn primary" disabled={corto} onClick={() => ok(t)}>Calificar</button>
       {otra}
     </>
+  );
+}
+
+/** Dos productos lado a lado y cuál conviene más. */
+function Comparar({ a, b }: { a: { p: ProductoOFF; r: Resultado }; b: { p: ProductoOFF; r: Resultado } }) {
+  const dif = a.r.score - b.r.score;
+  const gana = Math.abs(dif) < 5 ? null : dif > 0 ? a : b;
+  const pierde = gana === a ? b : a;
+  // La razón: lo que tiene el que pierde y el otro no
+  const razones = gana ? pierde.r.malos.filter((m) => !gana.r.malos.some((x) => x.t === m.t)).slice(0, 2).map((m) => (m.t === "Ultraprocesado" ? "es ultraprocesado" : m.t.startsWith("Refresco") ? "es refresco" : `tiene ${m.t.toLowerCase()}`)) : [];
+  const col = (x: { p: ProductoOFF; r: Resultado }) => (
+    <div className={`escaner-cmp-col ${gana === x ? "gana" : ""}`}>
+      <span className={`escaner-mini n-${x.r.nivel}`}>{x.r.score}</span>
+      <b>{nombreProducto(x.p)}</b>
+      {gana === x && <small>✓ Mejor opción</small>}
+    </div>
+  );
+  return (
+    <div className="escaner-cmp">
+      <div className="escaner-cmp-row">{col(a)}<span className="escaner-vs">vs</span>{col(b)}</div>
+      <p style={{ margin: 0, fontSize: 14.5 }}>
+        {gana ? <>Mejor elige <b>{nombreProducto(gana.p)}</b>{razones.length ? <>. El otro {razones.join(" y ")}.</> : "."}</> : "Los dos salen casi igual; elige el que te guste más o el que tenga menos ingredientes."}
+      </p>
+    </div>
   );
 }
