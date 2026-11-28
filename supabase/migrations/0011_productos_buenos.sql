@@ -28,3 +28,6 @@ returns void language sql security definer set search_path = public as $$
     pais = coalesce(productos_buenos.pais, excluded.pais);
 $$;
 grant execute on function public.registrar_producto(text, text, text, text, text, int, int, text, text) to authenticated;
+
+-- Mensaje suave a los 3 días sin abrir la app: cuándo se le mandó (una vez por cada racha sin entrar).
+alter table public.patients add column if not exists aviso_inactiva timestamptz;

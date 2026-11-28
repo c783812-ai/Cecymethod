@@ -221,6 +221,7 @@ function Hoy({ p, plan, planExiste, planId, planDesde, cambios, orden, diario, g
   };
   return (
     <>
+      {instalar && <Regreso nombre={p.nombre} ultima={p.ultima_visita ?? null} />}
       {instalar && <Instalar />}
       <Renovar nombre={p.nombre} desde={planDesde} proxima={p.cita_at ? (esFutura(p.cita_at) ? p.cita_at : null) : p.proxima_cita} />
       {cita && <div className="card proxima"><span aria-hidden="true">📅</span><span><span className="eyebrow">Tu próxima consulta</span><br /><b>{cita}</b><br /><span className="note">En la hora de tu teléfono</span></span></div>}
@@ -364,5 +365,24 @@ function RutinaView({ rutina: fija, ciclo, videos, pid, remoto }: { rutina: Ruti
       })}
       {d.cierre && <div className="tint t-green"><h4>{d.cierre}</h4><p>Para terminar tu sesión.</p></div>}
     </>
+  );
+}
+
+/** Si regresa después de 3 días o más sin abrir la app: bienvenida suave, sin regaños. Se cierra y no vuelve a salir hasta la próxima racha. */
+function Regreso({ nombre, ultima }: { nombre: string; ultima: string | null }) {
+  const [ver, setVer] = useState(false);
+  useEffect(() => {
+    if (!ultima || Date.now() - Date.parse(ultima) < 3 * 86400000) return;
+    try { if (localStorage.getItem("regreso-visto") === ultima) return; } catch {}
+    setVer(true);
+  }, [ultima]);
+  if (!ver) return null;
+  const cerrar = () => { try { localStorage.setItem("regreso-visto", ultima ?? ""); } catch {} setVer(false); };
+  return (
+    <div className="card regreso">
+      <h4 style={{ margin: 0 }}>¡Qué gusto verte, {nombre.split(" ")[0]}! 💛</h4>
+      <p className="note" style={{ margin: "4px 0 10px" }}>Unos días fuera no borran tu avance. Lo importante es retomar: empieza hoy con tu siguiente comida y tu registro.</p>
+      <button className="btn primary" style={{ width: "100%" }} onClick={cerrar}>Retomar hoy</button>
+    </div>
   );
 }

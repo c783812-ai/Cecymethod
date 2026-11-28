@@ -684,3 +684,4 @@ td.rojo{color:var(--warn);font-weight:700}
 .escaner-que summary{cursor:pointer;font-weight:600;list-style:none}
 .escaner-que summary::-webkit-details-marker{display:none}
 .escaner-que p{margin:4px 0 0;line-height:1.4}
+.regreso{background:var(--pink);border-color:transparent}
