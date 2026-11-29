@@ -693,3 +693,4 @@ td.rojo{color:var(--warn);font-weight:700}
 .swap.on{background:var(--accent);color:#fff;box-shadow:none}
 .dividir{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .dividir .note{margin:0}
+.foot-copy{flex-basis:100%;font-size:12px}

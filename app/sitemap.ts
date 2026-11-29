@@ -10,5 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...GUIAS.map((g) => ({ url: `${S}/guias/${g.id}`, priority: 0.6 })),
     { url: `${S}/suplementos`, priority: 0.5 },
     { url: `${S}/privacidad`, priority: 0.2 },
+    { url: `${S}/terminos`, priority: 0.2 },
   ];
 }

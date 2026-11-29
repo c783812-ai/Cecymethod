@@ -286,7 +286,8 @@ export default function Home() {
 
       <footer className="foot">
         <span>Lejos de casa, pero cuidándote ♥ · Cecilia Rivera · @cecy.method</span>
-        <Link href="/privacidad">Aviso de privacidad</Link>
+        <span className="foot-links"><Link href="/privacidad">Aviso de privacidad</Link> · <Link href="/terminos">Términos de uso</Link></span>
+        <span className="foot-copy">© 2026 Cecy Method. Todos los derechos reservados.</span>
       </footer>
     </div>
   );
