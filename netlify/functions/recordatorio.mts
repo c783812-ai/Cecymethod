@@ -22,6 +22,9 @@ function hoyEn(tz: string, d: Date) {
 }
 
 /** El texto que le llega a los 3 días sin entrar. */
+/** El texto que le llega cuando Cecy le deja un plan nuevo. */
+const MENSAJE_PLAN = (nombre: string) => `${nombre}, Cecy subió un nuevo plan para ti 💛 Ábrelo en tu app.`;
+
 const MENSAJE_REGRESO = (nombre: string) => `Hola ${nombre}, ¿cómo vas? 💛 Aquí sigue tu plan para cuando quieras retomarlo. Un día a la vez.`;
 
 export default async () => {
@@ -83,5 +86,34 @@ export default async () => {
       if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint); // ya no existe ese celular
     }
   }
+  enviados += await avisarPlanes(sb, ahora);
   return new Response(`enviados: ${enviados}`);
 };
+
+/** Plan nuevo (fila nueva en plans, activa y visible): le avisa una vez, entre 9 a.m. y 9 p.m. de su hora.
+ *  Si a esa hora no le toca, espera a la siguiente vuelta. Solo planes de los últimos 7 días. */
+async function avisarPlanes(sb: ReturnType<typeof createClient>, ahora: Date) {
+  const desde = new Date(ahora.getTime() - 7 * DIA).toISOString();
+  const { data: nuevos, error } = await sb.from("plans").select("id, patient_id, patients!inner(nombre, plan_visible, estado)").eq("activo", true).is("avisado", null).gte("created_at", desde);
+  if (error || !nuevos?.length) return 0;
+  let n = 0;
+  for (const pl of nuevos as unknown as { id: string; patient_id: string; patients: { nombre: string; plan_visible: boolean; estado?: string } }[]) {
+    if (!pl.patients.plan_visible || (pl.patients.estado && pl.patients.estado !== "activa")) continue;
+    const { data: subs } = await sb.from("push_subs").select("endpoint, sub, tz").eq("patient_id", pl.patient_id);
+    if (!subs?.length) { await sb.from("plans").update({ avisado: ahora.toISOString() } as never).eq("id", pl.id); continue; } // sin notificaciones activadas
+    const h = hoyEn(subs[0].tz, ahora)?.hora ?? 12;
+    if (h < 9 || h >= 21) continue;
+    await sb.from("plans").update({ avisado: ahora.toISOString() } as never).eq("id", pl.id);
+    const nombre = pl.patients.nombre.split(" ")[0];
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification(s.sub, JSON.stringify({ title: "Cecy Method", body: MENSAJE_PLAN(nombre), url: "/mi-plan" }));
+        n++;
+      } catch (e) {
+        const code = (e as { statusCode?: number }).statusCode;
+        if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint);
+      }
+    }
+  }
+  return n;
+}
