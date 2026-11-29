@@ -17,7 +17,14 @@ export function useCambios(planId: string | null, pid: string, remoto: boolean) 
       return n;
     });
   const limpiar = () => cambiar(() => ({}));
-  return [v, set, limpiar] as const;
+  /** Varios cambios juntos (por ejemplo, dividir un alimento y dejar un equivalente libre). */
+  const aplicar = (cs: Record<string, Ingrediente | null>) =>
+    cambiar((old) => {
+      const n = { ...old };
+      for (const [k, ing] of Object.entries(cs)) { if (ing) n[k] = ing; else delete n[k]; }
+      return n;
+    });
+  return [v, set, limpiar, aplicar] as const;
 }
 export type Cambios = ReturnType<typeof useCambios>;
 
@@ -25,6 +32,26 @@ export type Cambios = ReturnType<typeof useCambios>;
 export const TiendaAbierta = createContext(false);
 
 export const slotDe = (dia: string, comida: number, ing: number) => `${dia}|${comida}|${ing}`;
+
+/** La parte que la paciente dejó libre cuando come menos de un alimento: se guarda en `${slot}|+`. */
+export const LIBRE = "|+";
+const libreDe = (orig: Ingrediente): Ingrediente => ({ id: "", n: "Equivalente libre", g: orig.g, c: 0, u: "", pn: 0, x: 0 });
+export type Parte = { a: Ingrediente; x: number; extra: boolean; libre: boolean };
+/**
+ * Un ingrediente del plan puede quedar en una o dos partes: lo que se queda (con menos equivalentes)
+ * y el equivalente libre, que ella llena con otro alimento del mismo grupo. `libre` = todavía no elige.
+ */
+export function partesDe(orig: Ingrediente, slot: string, hechos: Record<string, Ingrediente>): Parte[] {
+  const cur = hechos[slot] ?? orig;
+  const extra = hechos[slot + LIBRE];
+  const queda = Math.min(cur.x, orig.x);
+  const resto = Math.round((orig.x - queda) * 1000) / 1000;
+  if (!extra || resto <= 0 || queda <= 0) return [{ a: cur, x: orig.x, extra: false, libre: false }];
+  return [{ a: cur, x: queda, extra: false, libre: false }, { a: extra, x: resto, extra: true, libre: !extra.id }];
+}
+/** Los ingredientes de una comida ya con los cambios y divisiones (sin los equivalentes libres sin elegir). */
+export const ingredientesCon = (ings: Ingrediente[], slot: (j: number) => string, hechos: Record<string, Ingrediente>) =>
+  ings.flatMap((o, j) => partesDe(o, slot(j), hechos).filter((p) => !p.libre).map((p) => ({ ...p.a, x: p.x })));
 
 // Qué platillo come cada día: "Miércoles|2" -> "Lunes" quiere decir la comida del lunes, el miércoles.
 export function useOrden(planId: string | null, pid: string, remoto: boolean) {
@@ -68,8 +95,8 @@ export function MealCard({ m, hora, tiempo, tintClass, slot, cambios, sistema, o
   m: Comida; hora: string; tiempo: string; tintClass: string; slot: (j: number) => string; cambios: Cambios; sistema: Sistema;
   opciones?: [Dia, string][]; actual?: Dia; onElegir?: (d: Dia) => void; onRepetir?: () => void; lista?: boolean; onLista?: () => void; gusto?: 1 | -1; onGusto?: (v: 1 | -1) => void;
 }) {
-  const [hechos, setCambio] = cambios;
-  const [abierto, setAbierto] = useState<number | null>(null);
+  const [hechos, , , aplicar] = cambios;
+  const [abierto, setAbierto] = useState<{ j: number; extra: boolean } | null>(null);
   const ings = m.ingredientes ?? [];
   return (
     <div className={`pmeal ${tintClass} ${ings.length ? "wide" : ""}`}>
@@ -92,20 +119,31 @@ export function MealCard({ m, hora, tiempo, tintClass, slot, cambios, sistema, o
         {opciones.length > 1 && onRepetir && <Repetir onRepetir={onRepetir} />}
         {ings.length > 0 && (
           <ul className="ings">
-            {ings.map((orig, j) => {
-              const cur = hechos[slot(j)] ?? orig;
+            {ings.flatMap((orig, j) => partesDe(orig, slot(j), hechos).map((p) => {
+              const cur = p.a;
+              if (p.libre) return (
+                <li key={`${j}+`} className="libre">
+                  <span className="ic" aria-hidden="true">✨</span>
+                  <span className="nm">
+                    Equivalente libre
+                    <b className="qt">Elige otro alimento</b>
+                    <small>vale lo mismo que {cantidad(orig, p.x)} de {orig.n.toLowerCase()}</small>
+                  </span>
+                  <button className="swap on" onClick={() => setAbierto({ j, extra: true })}>Elegir</button>
+                </li>
+              );
               return (
-                <li key={j}>
+                <li key={p.extra ? `${j}+` : j} className={p.extra ? "extra" : undefined}>
                   <span className="ic" aria-hidden="true">{icono(cur.n, cur.g)}</span>
                   <span className="nm">
                     {cur.n}
-                    <b className="qt num">{cantidad(cur, orig.x)}</b>
-                    {cur.id !== orig.id && <small>en lugar de {orig.n}</small>}
+                    <b className="qt num">{cantidad(cur, p.x)}</b>
+                    {p.extra ? <small>en lugar de {cantidad(orig, p.x)} de {orig.n.toLowerCase()}</small> : cur.id !== orig.id && <small>en lugar de {orig.n}</small>}
                   </span>
-                  <button className="swap" onClick={() => setAbierto(j)}>Cambiar</button>
+                  <button className="swap" onClick={() => setAbierto({ j, extra: p.extra })}>Cambiar</button>
                 </li>
               );
-            })}
+            }))}
           </ul>
         )}
         {(m.detalle || m.recomendacion) && (ings.length > 0 ? (
@@ -119,15 +157,52 @@ export function MealCard({ m, hora, tiempo, tintClass, slot, cambios, sistema, o
           <button className="lista" aria-pressed={!!lista} onClick={onLista}>{lista ? "✓ Lista" : "Marcar como lista"}</button>
         )}
       </div>
-      {abierto !== null && (
-        <SwapSheet
-          orig={ings[abierto]}
-          actual={hechos[slot(abierto)] ?? ings[abierto]}
-          sistema={ings[abierto].s === "sup" ? "suplementos" : sistema}
-          onPick={(a) => { setCambio(slot(abierto), a && a.id !== ings[abierto].id ? comoIngrediente(a, ings[abierto].x) : null); setAbierto(null); }}
-          onClose={() => setAbierto(null)}
-        />
-      )}
+      {abierto !== null && (() => {
+        const { j, extra } = abierto;
+        const orig = ings[j], k = slot(j);
+        const partes = partesDe(orig, k, hechos);
+        const dividido = partes.length > 1;
+        const queda = partes[0].x;
+        const sis = orig.s === "sup" ? "suplementos" : sistema;
+        const cerrar = () => setAbierto(null);
+        /** Volver a comer todo el alimento, sin equivalente libre. */
+        const juntar = () => aplicar({ [k + LIBRE]: null, [k]: hechos[k] && hechos[k].id !== orig.id ? { ...hechos[k], x: orig.x } : null });
+        if (extra) {
+          const resto = partes[1]?.x ?? 0;
+          return (
+            <SwapSheet
+              orig={{ ...orig, x: resto }}
+              actual={partes[1]?.a ?? libreDe(orig)}
+              sistema={sis}
+              libre={{ onJuntar: () => { juntar(); cerrar(); } }}
+              onPick={(a) => { if (a) aplicar({ [k + LIBRE]: comoIngrediente(a, resto) }); cerrar(); }}
+              onClose={cerrar}
+            />
+          );
+        }
+        return (
+          <SwapSheet
+            orig={orig}
+            actual={hechos[k] ?? orig}
+            sistema={sis}
+            dividir={sis === "suplementos" || orig.x < 1 ? undefined : {
+              queda: dividido ? queda : orig.x,
+              onDividir: (q) => {
+                if (q >= orig.x) { juntar(); cerrar(); return; }
+                const cur = hechos[k] ?? orig;
+                aplicar({ [k]: { ...cur, x: q }, [k + LIBRE]: hechos[k + LIBRE] ?? libreDe(orig) });
+                setAbierto({ j, extra: true }); // de una vez a elegir el alimento del equivalente libre
+              },
+            }}
+            onPick={(a) => {
+              const x = dividido ? queda : orig.x;
+              aplicar({ [k]: a && a.id !== orig.id ? comoIngrediente(a, x) : dividido ? { ...orig, x } : null });
+              cerrar();
+            }}
+            onClose={cerrar}
+          />
+        );
+      })()}
     </div>
   );
 }
@@ -141,8 +216,12 @@ function Repetir({ onRepetir }: { onRepetir: () => void }) {
     : <p className="note repetir">¿Comer este mismo platillo todos los días? <button className="linklike" onClick={() => { onRepetir(); setPaso(2); }}>Sí, repetirlo</button> · <button className="linklike" onClick={() => setPaso(0)}>No</button></p>;
 }
 
-function SwapSheet({ orig, actual, sistema, onPick, onClose }: {
+function SwapSheet({ orig, actual, sistema, onPick, onClose, dividir, libre }: {
   orig: Ingrediente; actual: Ingrediente; sistema: Sistema; onPick: (a: Alimento | null) => void; onClose: () => void;
+  /** Para comer menos de este alimento: cuántos equivalentes se queda (el resto queda libre). */
+  dividir?: { queda: number; onDividir: (q: number) => void };
+  /** Si es la hoja del equivalente libre. */
+  libre?: { onJuntar: () => void };
 }) {
   const [lista, setLista] = useState<Alimento[] | null>(null);
   const [error, setError] = useState(false);
@@ -178,11 +257,24 @@ function SwapSheet({ orig, actual, sistema, onPick, onClose }: {
         <div className="sheet-head">
           <div>
             <div className="eyebrow">{iconoGrupo(orig.g)} {nombreSubgrupo(orig.g)}</div>
-            <h3>Cambiar {esSup ? orig.n : orig.n.toLowerCase()}</h3>
-            <p className="note">{enLinea ? "Elige la que prefieras y cómprala en línea con el botón 🛒." : esSup ? "Elige otra opción que encuentres donde vives." : <>Todas estas opciones valen lo mismo que {cantidad(orig, orig.x)} de {orig.n.toLowerCase()}.</>}</p>
+            <h3>{libre ? "Tu equivalente libre" : <>Cambiar {esSup ? orig.n : orig.n.toLowerCase()}</>}</h3>
+            <p className="note">{libre ? <>Elige qué quieres comer. Todas estas opciones valen lo mismo que {cantidad(orig, orig.x)} de {orig.n.toLowerCase()}.</> : enLinea ? "Elige la que prefieras y cómprala en línea con el botón 🛒." : esSup ? "Elige otra opción que encuentres donde vives." : <>Todas estas opciones valen lo mismo que {cantidad(orig, orig.x)} de {orig.n.toLowerCase()}.</>}</p>
           </div>
           <button className="btn" onClick={onClose} aria-label="Cerrar">✕</button>
         </div>
+        {dividir && (() => {
+          const pasos: number[] = [];
+          for (let q = 0.5; q < orig.x - 1e-6; q += 0.5) pasos.push(q);
+          return (
+            <div className="dividir">
+              <p className="note"><b>¿Quieres menos {actual.n.toLowerCase()}?</b> Quédate con menos y lo demás queda como equivalente libre para elegir otro alimento.</p>
+              <div className="paises" role="group" aria-label="Cuánto quieres comer">
+                {pasos.map((q) => <button key={q} aria-pressed={Math.abs(dividir.queda - q) < 1e-6} onClick={() => dividir.onDividir(q)}>{cantidad(actual, q).split(" · ")[0]}</button>)}
+                <button aria-pressed={dividir.queda >= orig.x - 1e-6} onClick={() => dividir.onDividir(orig.x)}>Todo ({cantidad(actual, orig.x).split(" · ")[0]})</button>
+              </div>
+            </div>
+          );
+        })()}
         {esSup && (
           <div className="paises" role="group" aria-label="Dónde vives">
             {!enLinea && <button aria-pressed={!pais} onClick={() => elegirPais("")}>Todos</button>}
@@ -198,7 +290,12 @@ function SwapSheet({ orig, actual, sistema, onPick, onClose }: {
         )}
         <input className="sheet-q" type="search" placeholder="Buscar, por ejemplo: pan, queso, fresa" value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="sheet-list">
-          {actual.id !== orig.id && (
+          {libre && (
+            <button className="opt orig" onClick={libre.onJuntar}>
+              <span>↩︎ Mejor no, comer todo de {orig.n.toLowerCase()}</span>
+            </button>
+          )}
+          {!libre && actual.id !== orig.id && (
             <button className="opt orig" onClick={() => onPick(null)}>
               <span>↩︎ Volver a {orig.n}</span><b className="num">{cantidad(orig, orig.x)}</b>
             </button>
@@ -235,7 +332,7 @@ function SwapSheet({ orig, actual, sistema, onPick, onClose }: {
 
 /** Versión corta para "Mi semana": nombre y cantidad de cada ingrediente, con los cambios de la paciente. */
 export function resumenIngredientes(m: Comida, slot: (j: number) => string, hechos: Record<string, Ingrediente>) {
-  return (m.ingredientes ?? []).map((o, j) => { const c = hechos[slot(j)] ?? o; return `${c.n} (${cantidad(c, o.x)})`; }).join(" · ");
+  return ingredientesCon(m.ingredientes ?? [], slot, hechos).map((c) => `${c.n} (${cantidad(c, c.x)})`).join(" · ");
 }
 
 /** Platillos que le gustan (1) o no (-1): se guardan en su teléfono y, si ya entró con su cuenta, también para que Cecy los vea. */

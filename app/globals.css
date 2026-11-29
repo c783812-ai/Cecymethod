@@ -687,3 +687,9 @@ td.rojo{color:var(--warn);font-weight:700}
 .regreso{background:var(--pink);border-color:transparent}
 .superwa{display:block;text-align:center;text-decoration:none;background:var(--ok);border-color:var(--ok)}
 .nuevomes{background:var(--lilac);border-color:transparent}
+.ings li.libre{background:var(--accent-soft);border-radius:10px;padding:6px 8px;border-top:0;margin-top:2px}
+.ings li.libre .qt{color:var(--accent)}
+.ings li.extra .ic:empty{display:block}
+.swap.on{background:var(--accent);color:#fff;box-shadow:none}
+.dividir{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.dividir .note{margin:0}

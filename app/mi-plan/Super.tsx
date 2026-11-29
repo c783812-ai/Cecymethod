@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { cantidad, icono, type Ingrediente } from "@/lib/alimentos";
 import { DIAS7, TIEMPOS, diasDe, type Dia, type Plan } from "@/lib/types";
-import { comidaDe, slotDe } from "./Comidas";
+import { comidaDe, ingredientesCon, slotDe } from "./Comidas";
 import { useAjustesApp, useGuardadoCuenta } from "./guardado";
 import Escaner from "./Escaner";
 import Marcas from "./Marcas";
@@ -42,10 +42,9 @@ export default function Super({ plan, cambios, orden, planId }: { plan: Plan; ca
         const { m, src } = comidaDe(plan, orden, d, i);
         if (!m.titulo) return;
         if (!m.ingredientes?.length) { if (!sin.includes(m.titulo)) sin.push(m.titulo); return; }
-        m.ingredientes.forEach((o, j) => {
-          const a = cambios[slotDe(src, i, j)] ?? o;
+        ingredientesCon(m.ingredientes, (j) => slotDe(src, i, j), cambios).forEach((a) => {
           const t = total.get(a.id) ?? { a, x: 0 };
-          t.x += o.x;
+          t.x += a.x;
           total.set(a.id, t);
         });
       });

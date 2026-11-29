@@ -7,7 +7,7 @@ import { DIAS7, TIEMPOS, diasDe, tieneDomingo, type Dia, type Patient, type Plan
 import { cantidad, icono, type Ingrediente } from "@/lib/alimentos";
 import { CALENTAMIENTO } from "@/lib/gluteos";
 import { mesDelCiclo, proximoCambio } from "@/lib/ciclo";
-import { MealCard, useGustos, type Gustos, comidaDe, opcionesDe, slotDe, useCambios, useOrden, type Cambios, type Orden, TiendaAbierta } from "./Comidas";
+import { MealCard, useGustos, type Gustos, comidaDe, ingredientesCon, opcionesDe, slotDe, useCambios, useOrden, type Cambios, type Orden, TiendaAbierta } from "./Comidas";
 import Super from "./Super";
 import Antojos from "./Antojos";
 import ComerFuera from "./ComerFuera";
@@ -212,7 +212,7 @@ function Hoy({ p, plan, planExiste, planId, planDesde, cambios, orden, diario, g
   const listas = diario[0][fecha]?.comidas ?? [];
   const delDia = conMenu ? TIEMPOS.map((_, i) => {
     const { m, src } = comidaDe(plan, orden[0], DIAS7[d], i);
-    return { ...m, ingredientes: m.ingredientes?.map((o, j) => cambios[0][slotDe(src, i, j)] ?? o) };
+    return { ...m, ingredientes: m.ingredientes && ingredientesCon(m.ingredientes, (j) => slotDe(src, i, j), cambios[0]) };
   }) : [];
   const aportes = aporte(delDia, plan.meta ?? "comidas");
   const marcar = (i: number) => {
