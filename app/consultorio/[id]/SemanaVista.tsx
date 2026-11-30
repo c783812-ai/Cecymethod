@@ -85,14 +85,14 @@ export default function SemanaVista({ p, plan, regs, fechas, antes, despues }: {
                 <table>
                   <thead><tr><th>Tiempo</th><th>Días que marcó</th><th>Saciada</th><th>Con hambre</th></tr></thead>
                   <tbody>
-                    {hambre.map((h, i) => (
+                    {hambre.map((h, i) => h.marcadas ? (
                       <tr key={h.tiempo}>
                         <td><b>{h.tiempo}</b> <span className="note">{plan?.horarios?.[i] ?? ""}</span></td>
                         <td>{h.marcadas || "—"}</td>
                         <td>{h.saciada || "—"}</td>
                         <td className={h.conHambre >= 2 ? "rojo" : ""}>{h.conHambre || "—"}</td>
                       </tr>
-                    ))}
+                    ) : null)}
                   </tbody>
                 </table>
               </div>

@@ -96,7 +96,8 @@ function Chips<T extends string | number>({ ops, value, onPick, label }: { ops: 
 }
 
 /** Registro de hoy: agua, baño, ánimo, sueño, actividad y pasos, comida fuera del plan, alcohol, estrés, ciclo y medicamentos. */
-export function RegistroHoy({ diario, vasos }: { diario: DiarioHook; vasos: number }) {
+/** tiempos: los tiempos de comida que trae su plan (índices de TIEMPOS); sin plan, todos. */
+export function RegistroHoy({ diario, vasos, tiempos }: { diario: DiarioHook; vasos: number; tiempos?: number[] }) {
   // Se puede completar hoy o cualquiera de los 6 días anteriores (si se le olvidó en la noche).
   const dias = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d; });
   const [fecha, setFecha] = useState(hoyISO());
@@ -145,6 +146,7 @@ export function RegistroHoy({ diario, vasos }: { diario: DiarioHook; vasos: numb
       <h5>🍽️ Después de comer me sentí</h5>
       <div className="hs">
         {TIEMPOS.map(([tiempo], i) => {
+          if (tiempos?.length && !tiempos.includes(i)) return null;
           const v = r.hs?.[i]?.s;
           const poner = (x?: number) => {
             const arr = Array.from({ length: TIEMPOS.length }, (_, k) => r.hs?.[k] ?? null);

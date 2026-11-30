@@ -98,3 +98,6 @@ export function planVacio(): Plan {
     tips: [],
   };
 }
+
+/** Los tiempos de comida que sí trae el plan (algún día tiene platillo ahí), como índices de TIEMPOS. */
+export const tiemposDe = (plan: Plan) => TIEMPOS.map((_, i) => i).filter((i) => DIAS7.some((d) => plan.menu[d]?.[i]?.titulo?.trim()));
