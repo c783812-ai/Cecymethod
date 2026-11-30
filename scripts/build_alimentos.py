@@ -29,6 +29,9 @@ CHATARRA = re.compile(
     r"galleta.*(chocolate|relleno cremoso|malvavisco|sandwich|sandwuich|wafers|cremosa)|marías gamesa cereale|panquecito|pay helado",
     re.I)
 
+# Nombres con los que también lo buscan (el id no cambia, así los planes ya hechos siguen igual).
+NOMBRES = {"Jitomate cereza": "Jitomate cereza (tomate cherry)"}
+
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", s)).strip()
@@ -61,7 +64,7 @@ def uid(base):
     ids.add(i); return i
 
 def food(nombre, sub, cant, unidad, peso, k, p, l, h, f, origen, extra=None):
-    d = {"id": uid(slug(nombre)), "n": re.sub(r"\s+", " ", str(nombre)).strip(), "g": sub, "c": round(cant, 3), "u": str(unidad).strip(),
+    d = {"id": uid(slug(nombre)), "n": NOMBRES.get(re.sub(r"\s+", " ", str(nombre)).strip(), re.sub(r"\s+", " ", str(nombre)).strip()), "g": sub, "c": round(cant, 3), "u": str(unidad).strip(),
          "pn": r1(peso), "k": r1(k), "p": r1(p), "l": r1(l), "h": r1(h), "o": origen}
     if f: d["f"] = r1(f)
     if extra: d.update({a: b for a, b in extra.items() if b is not None})
