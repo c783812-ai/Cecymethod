@@ -8,6 +8,7 @@ import { asignarRutina, borrarPaciente, guardarResumen } from "../actions";
 import AccessPanel from "./AccessPanel";
 import PlanEditor from "./PlanEditor";
 import SemanaVista from "./SemanaVista";
+import { RUTINA_HECHA, type Hecha } from "@/lib/rutinaHecha";
 import IdeasSuplementos from "./IdeasSuplementos";
 import Historial from "./Historial";
 import Pagos from "./Pagos";
@@ -154,11 +155,13 @@ async function SemanaTab({ p, lunes: l }: { p: Patient; lunes?: string }) {
   const { sb } = await requireNutri();
   const lunes = lunesDe(l);
   const fechas = Array.from({ length: 7 }, (_, i) => hoyISO(masDias(lunes, i)));
-  const [{ data: filas }, { data: planRow }] = await Promise.all([
+  const [{ data: filas }, { data: planRow }, { data: hechas }] = await Promise.all([
     sb.from("diario").select("fecha, data").eq("patient_id", p.id).gte("fecha", fechas[0]).lte("fecha", fechas[6]),
     sb.from("plans").select("data").eq("patient_id", p.id).eq("activo", true).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+    sb.from("cargas").select("fecha, data").eq("patient_id", p.id).eq("ejercicio", RUTINA_HECHA).gte("fecha", fechas[0]).lte("fecha", fechas[6]),
   ]);
+  const rutinas = Object.fromEntries((hechas ?? []).map((f) => [f.fecha as string, f.data as Hecha]));
   const regs = Object.fromEntries((filas ?? []).map((f) => [f.fecha as string, f.data as Registro]));
   const nav = (n: number) => `/consultorio/${p.id}?tab=semana&semana=${hoyISO(masDias(lunes, n))}`;
-  return <SemanaVista p={p} plan={(planRow?.data as Plan | undefined) ?? null} regs={regs} fechas={fechas} antes={nav(-7)} despues={nav(7)} />;
+  return <SemanaVista p={p} plan={(planRow?.data as Plan | undefined) ?? null} regs={regs} rutinas={rutinas} fechas={fechas} antes={nav(-7)} despues={nav(7)} />;
 }

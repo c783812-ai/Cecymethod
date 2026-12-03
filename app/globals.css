@@ -694,3 +694,35 @@ td.rojo{color:var(--warn);font-weight:700}
 .dividir{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .dividir .note{margin:0}
 .foot-copy{flex-basis:100%;font-size:12px}
+
+/* Rutina terminada: botón al final de la rutina y pantalla de felicitación */
+.btn-terminada{width:100%;min-height:54px;border:0;border-radius:999px;background:#C2557E;color:#fff;font-family:var(--display);font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(194,85,126,.28);margin-top:4px}
+.btn-terminada.otra{background:var(--pink);color:#A12C5B;box-shadow:none}
+.felicidades{position:fixed;inset:0;z-index:60;background:var(--surface);overflow-y:auto;display:flex;flex-direction:column;animation:fel-in .35s ease-out}
+@keyframes fel-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.fel-top{background:linear-gradient(160deg,#F7C8D8 0%,#ECE6FA 55%,#E2EEFB 100%);padding:48px 20px 64px;text-align:center;border-bottom-right-radius:72px;position:relative}
+.fel-conf{font-size:44px;line-height:1;animation:fel-pop .6s .15s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes fel-pop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.fel-top h2{font-size:38px;font-weight:800;margin-top:10px;color:var(--ink)}
+.fel-top p{margin:4px 0 0;color:var(--muted);font-size:16px}
+.fel-dia{display:block;font-family:var(--display);font-size:26px;margin-top:6px;color:#A12C5B}
+.fel-body{max-width:480px;width:100%;margin:-28px auto 0;padding:0 16px 28px;display:flex;flex-direction:column;gap:14px;position:relative}
+.fel-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--surface);border-radius:22px;padding:12px 6px;box-shadow:var(--shadow)}
+.fel-d{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border-radius:16px;font-size:12.5px;color:var(--muted)}
+.fel-d.hoy{background:var(--pink);color:var(--ink);font-weight:700}
+.fel-d i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
+.fel-d i.si{background:#C2557E;color:#fff}
+.fel-d i.no{background:var(--bg);color:#A9B1C4;border:1px solid var(--line)}
+.fel-msg{text-align:center;color:var(--muted);margin:2px 8px;font-size:14.5px}
+.fel-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fel-stat{background:var(--bg);border-radius:22px;padding:16px 10px;text-align:center;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.fel-stat span{font-size:14px;color:var(--ink)}
+.fel-stat b{font-family:var(--display);font-size:26px;color:#C2557E}
+.fel-stat b small{font-size:15px;color:var(--muted);font-weight:600}
+.fel-btn{width:100%;min-height:52px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-family:var(--display);font-size:16.5px;font-weight:700}
+.fel-btn.dos{background:var(--lilac);color:var(--ink)}
+.historia{background:var(--pink);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.historia h4{text-align:center;font-size:16px}
+.historia .fel-btn.dos{background:var(--surface);font-size:15px}
+.historia-img{width:62%;align-self:center;border-radius:18px;box-shadow:var(--shadow)}
+.fel-btn.rosa{background:#C2557E}

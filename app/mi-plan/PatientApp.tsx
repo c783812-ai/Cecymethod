@@ -23,6 +23,7 @@ import InvitaAmiga, { type AmigasData } from "./Amigas";
 import { Encuesta, Renovar } from "./Renovar";
 import Estadisticas from "./Estadisticas";
 import { Descanso, SeriesLog, useCargas } from "./Cargas";
+import { RutinaTerminada } from "./Terminada";
 import { MetaBar, RegistroHoy, useDiario, type DiarioHook } from "./Diario";
 import { aporte, hoyISO } from "@/lib/diario";
 import { tint } from "@/components/shared";
@@ -306,6 +307,9 @@ function VideoBtn({ n, videos }: { n: string; videos: Record<string, string> }) 
   );
 }
 
+/** "Guía de glúteos" -> "Glúteos" */
+const nombreRutina = (t: string) => { const x = t.replace(/^gu[ií]a de\s+/i, ""); return x.charAt(0).toUpperCase() + x.slice(1); };
+
 function RutinaView({ rutina: fija, ciclo, videos, pid, remoto }: { rutina: Rutina | null; ciclo: Rutina[] | null; videos: Record<string, string>; pid: string; remoto: boolean }) {
   // La rutina del mes se elige con la fecha de su teléfono, para que cambie a las 12:00 AM de su hora.
   const [mes, setMes] = useState(0);
@@ -366,6 +370,7 @@ function RutinaView({ rutina: fija, ciclo, videos, pid, remoto }: { rutina: Ruti
         );
       })}
       {d.cierre && <div className="tint t-green"><h4>{d.cierre}</h4><p>Para terminar tu sesión.</p></div>}
+      <RutinaTerminada dia={d.dia} titulo={nombreRutina(rutina.titulo)} cargas={cargas} ejs={d.ejercicios.map((f, i) => ({ nombre: f[o].nombre, series: f[o].series, hecho: !!done[`${g}-${o}-${i}`] }))} />
     </>
   );
 }

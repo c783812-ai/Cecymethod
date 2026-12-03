@@ -1,17 +1,18 @@
 import Link from "next/link";
-import type { Registro } from "@/lib/diario";
+import { hoyISO, type Registro } from "@/lib/diario";
 import { resumenSemana } from "@/lib/resumen";
 import type { Patient, Plan } from "@/lib/types";
 import Copiar from "./Copiar";
 import { alertasDe, hambrePorTiempo } from "@/lib/alertas";
+import type { Hecha } from "@/lib/rutinaHecha";
 
 const CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 /** La semana de la paciente para Cecy: resumen, día por día y un borrador de mensaje. */
 const dias7 = (n: number) => `${n} de 7 días`;
 
-export default function SemanaVista({ p, plan, regs, fechas, antes, despues }: {
-  p: Pick<Patient, "nombre" | "diario_consentido_at">; plan: Plan | null; regs: Record<string, Registro>; fechas: string[]; antes: string; despues: string;
+export default function SemanaVista({ p, plan, regs, rutinas = {}, fechas, antes, despues }: {
+  p: Pick<Patient, "nombre" | "diario_consentido_at">; plan: Plan | null; regs: Record<string, Registro>; rutinas?: Record<string, Hecha>; fechas: string[]; antes: string; despues: string;
 }) {
   const vasos = plan?.agua || 8;
   const s = resumenSemana(regs, fechas, { nombre: p.nombre, meta: plan?.meta, vasos });
@@ -25,6 +26,23 @@ export default function SemanaVista({ p, plan, regs, fechas, antes, despues }: {
         <Link className="btn" href={antes} scroll={false}>‹ Anterior</Link>
         <b>{fmt(fechas[0])} al {fmt(fechas[6])}</b>
         <Link className="btn" href={despues} scroll={false}>Siguiente ›</Link>
+      </div>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>🏋️ Rutina: {fechas.filter((f) => rutinas[f]).length} de 7 días</h3>
+        <div className="fel-semana" style={{ boxShadow: "none", padding: "6px 0" }}>
+          {fechas.map((f, i) => {
+            const r = rutinas[f];
+            const futuro = f > hoyISO();
+            return (
+              <div key={f} className="fel-d">
+                <span>{CORTOS[i]} {Number(f.slice(8))}</span>
+                <i className={r ? "si" : "no"} style={futuro ? { opacity: 0.4 } : undefined}>{r ? "✓" : futuro ? "" : "✕"}</i>
+                {r && <small style={{ textAlign: "center", lineHeight: 1.25 }}>{r.dia}<br />{r.ej} ej.{r.total ? <><br />{r.total.toLocaleString("en-US")} {r.u}</> : null}</small>}
+              </div>
+            );
+          })}
+        </div>
+        <p className="note" style={{ margin: "4px 0 0" }}>Marca ✓ cuando tocó &quot;Rutina terminada&quot; al final de su rutina.</p>
       </div>
       {!p.diario_consentido_at && !s.registrados ? (
         <div className="card"><p style={{ margin: 0 }}>{p.nombre.split(" ")[0]} todavía no comparte su registro diario. Se lo pide su app en la pestaña &quot;Registro&quot;, hasta abajo.</p></div>
