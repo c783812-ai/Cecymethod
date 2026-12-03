@@ -730,3 +730,18 @@ td.rojo{color:var(--warn);font-weight:700}
 .fel-rec > b{font-family:var(--display);font-size:19px;color:#8A6410}
 .fel-rec span{font-size:14.5px}
 .fel-rec small{color:var(--muted)}
+/* Registro: botón Listo y días pendientes */
+.btn-listo{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:999px;background:#C2557E;color:#fff;font-family:var(--display);font-size:16.5px;font-weight:700;box-shadow:0 6px 18px rgba(194,85,126,.25)}
+.reg-listo{margin-top:18px;padding:14px 16px;border-radius:18px;background:var(--green);display:flex;flex-direction:column;gap:4px}
+.reg-listo b{font-family:var(--display);font-size:16px}
+.reg-listo p{margin:0}
+.reg-listo.festejo{background:linear-gradient(160deg,#F7C8D8,#ECE6FA 60%,#E2EEFB);text-align:center;padding:20px 16px;animation:fel-in .35s ease-out}
+.reg-listo.festejo .big{font-size:40px;line-height:1.1;animation:fel-pop .6s .1s both cubic-bezier(.3,1.6,.5,1)}
+.reg-listo.festejo b{font-size:18px}
+.pendientes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;padding:10px 12px;border-radius:14px;background:var(--pink);font-size:13.5px}
+.pendientes span{font-weight:600;color:#A12C5B;width:100%}
+.pendientes button{border:1px solid #E7B9CB;background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.registro .chips.dias button.ok{background:var(--green);border-color:transparent}
+.registro .chips.dias button.falta{position:relative}
+.registro .chips.dias button.falta::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#C2557E}
+.registro .chips.dias button[aria-pressed="true"].ok{background:var(--accent)}

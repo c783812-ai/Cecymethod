@@ -23,6 +23,7 @@ export type Registro = {
   estres?: number; // 1 a 5
   ciclo?: string; // valor de CICLO
   meds?: string; // "" = ninguno; si no, lo que escribió
+  listo?: 1; // tocó "Listo" al terminar su registro de ese día
 };
 export type Diario = Record<string, Registro>;
 

@@ -76,7 +76,7 @@ export default function SemanaVista({ p, plan, regs, rutinas = {}, fechas, antes
                 <tbody>
                   {s.dias.map(({ fecha, r }, i) => (
                     <tr key={fecha}>
-                      <td><b>{CORTOS[i]}</b> <span className="note">{fecha.slice(8)}</span></td>
+                      <td><b>{CORTOS[i]}</b> <span className="note">{fecha.slice(8)}</span>{r?.listo ? <span title="Marcó su registro como listo"> ✓</span> : null}</td>
                       <td>{r?.comidas ? `${r.comidas.length}/${r.de ?? 5}` : "—"}</td>
                       <td>{r?.pct != null ? `${r.pct}%` : "—"}</td>
                       <td>{r?.agua ?? "—"}</td>

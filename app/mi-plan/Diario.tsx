@@ -110,13 +110,32 @@ export function RegistroHoy({ diario, vasos, tiempos }: { diario: DiarioHook; va
   const hombre = t("Cansada") !== "Cansada";
   const tl = <V,>(ops: [V, string][]) => ops.map(([v, l]) => [v, t(l)] as [V, string]);
   useEffect(() => { setOtro(!!r.meds); }, [r.meds]);
+  const [festejo, setFestejo] = useState<string | null>(null);
+  const nombreDia = (i: number, d: Date) => (i === 0 ? "Hoy" : i === 1 ? "Ayer" : d.toLocaleDateString("es-MX", { weekday: "short", day: "numeric" }));
+  // Días pasados sin "Listo", desde el primer día que usó su registro: siguen abiertos hasta que los marque.
+  const primero = Object.keys(diario[0]).sort()[0] ?? hoyISO();
+  const pendientes = dias.map((d, i) => ({ d, i, f: hoyISO(d) })).filter((x) => x.i > 0 && x.f >= primero && !diario[0][x.f]?.listo);
+  const textoDia = fecha === hoyISO() ? "de hoy" : fecha === hoyISO(dias[1]) ? "de ayer" : `del ${dias.find((d) => hoyISO(d) === fecha)?.toLocaleDateString("es-MX", { weekday: "long", day: "numeric" }) ?? ""}`;
+  const marcarListo = () => {
+    set({ listo: 1 });
+    setFestejo(fecha);
+    try { navigator.vibrate?.(60); } catch {}
+  };
   return (
     <div className="card registro">
       <div className="eyebrow">{fecha === hoyISO() ? "Mi registro de hoy" : "Completando mi registro de otro día"}</div>
+      {pendientes.length > 0 && (
+        <div className="pendientes">
+          <span>Te falta marcar como listo:</span>
+          {pendientes.map((x) => <button key={x.f} type="button" onClick={() => { setFecha(x.f); setFestejo(null); }}>{nombreDia(x.i, x.d)}</button>)}
+        </div>
+      )}
       <div className="chips dias" role="group" aria-label="Día del registro">
         {dias.map((d, i) => {
           const f = hoyISO(d);
-          return <button key={f} aria-pressed={fecha === f} onClick={() => setFecha(f)}>{i === 0 ? "Hoy" : i === 1 ? "Ayer" : d.toLocaleDateString("es-MX", { weekday: "short", day: "numeric" })}</button>;
+          const ok = !!diario[0][f]?.listo;
+          const falta = pendientes.some((x) => x.f === f);
+          return <button key={f} aria-pressed={fecha === f} className={ok ? "ok" : falta ? "falta" : ""} onClick={() => { setFecha(f); setFestejo(null); }}>{ok ? "✓ " : ""}{nombreDia(i, d)}</button>;
         })}
       </div>
 
@@ -230,6 +249,22 @@ export function RegistroHoy({ diario, vasos, tiempos }: { diario: DiarioHook; va
       {otro && (
         <input className="medtxt" placeholder="¿Qué empezaste a tomar y por qué?" defaultValue={r.meds ?? ""} key={`meds-${fecha}`} maxLength={200}
           onBlur={(e) => set({ meds: e.target.value.trim() || undefined })} />
+      )}
+      {festejo === fecha ? (
+        <div className="reg-listo festejo" role="status">
+          <div className="big" aria-hidden="true">🌙✨</div>
+          <b>¡Listo! Ya llenaste tu registro {textoDia}.</b>
+          <p>{fecha === hoyISO() ? "Espero que hayas tenido un excelente día. Descansa bonito 💗" : "Gracias por completarlo. ¡Así tu seguimiento queda completo! 💗"}</p>
+          {pendientes.length > 0 && <p className="note" style={{ margin: 0 }}>Todavía te falta: {pendientes.map((x) => nombreDia(x.i, x.d)).join(", ")}.</p>}
+        </div>
+      ) : r.listo ? (
+        <div className="reg-listo">
+          <b>✓ Registro {textoDia} listo</b>
+          <p className="note" style={{ margin: 0 }}>Si te faltó algo, puedes cambiarlo arriba y se guarda solo.{" "}
+            <button className="linklike" type="button" onClick={() => set({ listo: undefined })}>Quitar el listo</button></p>
+        </div>
+      ) : (
+        <button type="button" className="btn-listo" onClick={marcarListo}>✓ Listo, terminé mi registro {textoDia}</button>
       )}
       <Compartir diario={diario} hombre={hombre} />
     </div>
