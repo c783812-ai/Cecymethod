@@ -11,14 +11,17 @@ export default async function Domingo() {
   const lunes = new Date();
   lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7));
   const desde = hoyISO(lunes);
-  const [{ data: ps }, { data: filas }] = await Promise.all([
-    sb.from("patients").select("id, nombre, user_id, diario_consentido_at").order("nombre"),
+  const [{ data: ps }, { data: filas }, { data: cargas }] = await Promise.all([
+    sb.from("patients").select("id, nombre, user_id, diario_consentido_at, routine_visible, routine_key").order("nombre"),
     sb.from("diario").select("patient_id, fecha, data").gte("fecha", desde),
+    sb.from("cargas").select("patient_id, fecha").gte("fecha", desde),
   ]);
   const lista: Fila[] = (ps ?? []).map((p) => {
     const suyas = (filas ?? []).filter((f) => f.patient_id === p.id && Object.keys((f.data as Registro) ?? {}).length);
     const ultima = suyas.map((f) => f.fecha as string).sort().pop() ?? null;
-    return { id: p.id, nombre: p.nombre, activa: !!p.user_id, comparte: !!p.diario_consentido_at, dias: suyas.length, ultima, alertas: alertasDe(suyas.map((f) => f.data as Registro)) };
+    // Días que entrenó: tocó "Rutina terminada" o anotó pesos en algún ejercicio
+    const entreno = new Set((cargas ?? []).filter((c) => c.patient_id === p.id).map((c) => c.fecha as string)).size;
+    return { id: p.id, nombre: p.nombre, activa: !!p.user_id, comparte: !!p.diario_consentido_at, dias: suyas.length, ultima, alertas: alertasDe(suyas.map((f) => f.data as Registro)), rutina: !!(p.routine_visible && p.routine_key), entreno };
   });
   return (
     <section className="main" style={{ maxWidth: 760, margin: "0 auto", width: "100%" }}>

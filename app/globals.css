@@ -726,3 +726,7 @@ td.rojo{color:var(--warn);font-weight:700}
 .historia .fel-btn.dos{background:var(--surface);font-size:15px}
 .historia-img{width:62%;align-self:center;border-radius:18px;box-shadow:var(--shadow)}
 .fel-btn.rosa{background:#C2557E}
+.fel-rec{background:var(--yellow);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-align:center}
+.fel-rec > b{font-family:var(--display);font-size:19px;color:#8A6410}
+.fel-rec span{font-size:14.5px}
+.fel-rec small{color:var(--muted)}

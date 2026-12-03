@@ -4,7 +4,7 @@ import { hoyISO } from "@/lib/diario";
 import { series, type CargasHook } from "./Cargas";
 import { CompartirHistoria } from "./Historia";
 
-import { RUTINA_HECHA, type Hecha } from "@/lib/rutinaHecha";
+import { RUTINA_HECHA, type Hecha, type Record_ } from "@/lib/rutinaHecha";
 
 type Ej = { nombre: string; series: string; hecho: boolean };
 const CORTO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -28,6 +28,26 @@ function resumenHoy(ejs: Ej[], cargas: CargasHook) {
   return { ej: ej || ejs.length, de: ejs.length, series: sets, total: Math.round(total) };
 }
 
+const enKg = (p: number, u?: string) => (u === "lb" ? p * 0.4536 : p);
+const maxDe = (s: { p?: number }[] = []) => Math.max(0, ...s.map((x) => Number(x.p) || 0));
+
+/** Ejercicios donde hoy cargó más que cualquier día anterior (solo si ya lo había hecho antes). */
+function records(ejs: Ej[], cargas: CargasHook): Record_[] {
+  const hoy = hoyISO();
+  const out: Record_[] = [];
+  for (const e of ejs) {
+    const mias = cargas.v[e.nombre] ?? {};
+    const c = mias[hoy];
+    const hoyMax = maxDe(c?.s);
+    if (!c || !hoyMax) continue;
+    const u = c.u ?? "kg";
+    let antes = 0;
+    for (const [f, x] of Object.entries(mias)) if (f < hoy) antes = Math.max(antes, enKg(maxDe(x.s), x.u));
+    if (antes > 0 && enKg(hoyMax, u) > antes + 0.01) out.push({ e: e.nombre, p: hoyMax, antes: Math.round((u === "lb" ? antes / 0.4536 : antes) * 2) / 2, u });
+  }
+  return out.sort((a, b) => enKg(b.p - b.antes, b.u) - enKg(a.p - a.antes, a.u));
+}
+
 /** El botón al final de la rutina y la pantalla de felicitación. */
 export function RutinaTerminada({ dia, titulo, ejs, cargas }: { dia: string; titulo?: string; ejs: Ej[]; cargas: CargasHook }) {
   const [ver, setVer] = useState(false);
@@ -35,7 +55,8 @@ export function RutinaTerminada({ dia, titulo, ejs, cargas }: { dia: string; tit
   const ya = cargas.v[RUTINA_HECHA]?.[hoy] as unknown as Hecha | undefined;
   const terminar = () => {
     const r = resumenHoy(ejs, cargas);
-    const h: Hecha = { u: cargas.u, s: [], dia, titulo, ...r };
+    const rec = records(ejs, cargas);
+    const h: Hecha = { u: cargas.u, s: [], dia, titulo, ...r, ...(rec.length ? { rec } : {}) };
     cargas.guardar(RUTINA_HECHA, hoy, h as never);
     try { navigator.vibrate?.(80); } catch {}
     setVer(true);
@@ -87,6 +108,12 @@ function Felicidades({ cargas, cerrar }: { cargas: CargasHook; cerrar: () => voi
           {veces >= 3 ? `¡Llevas ${veces} entrenamientos en los últimos 7 días! ` : ""}
           Aquí está el resumen de tu entrenamiento. Ahora toma agua, come tu siguiente comida y descansa. 💗
         </p>
+        {!!h.rec?.length && (
+          <div className="fel-rec">
+            <b>🏆 {h.rec.length === 1 ? "¡Nuevo récord!" : `¡${h.rec.length} récords nuevos!`}</b>
+            {h.rec.slice(0, 4).map((r) => <span key={r.e}>{r.e}: <b>{fmt(r.p)} {r.u}</b> <small>(antes {fmt(r.antes)})</small></span>)}
+          </div>
+        )}
         <div className="fel-stat ancho"><span>Ejercicios completados</span><b>{h.ej}{h.de > h.ej ? <small> de {h.de}</small> : null}</b></div>
         <div className="fel-2">
           <div className="fel-stat"><span>Peso total levantado</span><b>{h.total ? `${fmt(h.total)} ${h.u}` : "—"}</b></div>

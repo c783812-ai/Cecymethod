@@ -85,6 +85,17 @@ async function dibujar(h: Hecha, semana: { corto: string; si: boolean; hoy: bool
     c.fillStyle = claro ? "#C2557E" : "#FFFFFF"; c.font = `800 ${datos.length > 2 && v.length > 7 ? 54 : 66}px ${display}`;
     c.fillText(v, x + cw / 2, y + 160);
   });
+  // Récord
+  if (h.rec?.length) {
+    const r = h.rec[0];
+    y += 290;
+    c.fillStyle = claro ? "#C2557E" : "#F7C8D8"; c.font = `800 52px ${display}`;
+    c.fillText(h.rec.length === 1 ? "🏆 ¡Nuevo récord!" : `🏆 ¡${h.rec.length} récords nuevos!`, W / 2, y);
+    y += 70; c.fillStyle = tinta; c.font = `600 44px ${body}`;
+    let t = `${r.e}: ${fmt(r.p)} ${r.u}`;
+    while (c.measureText(t).width > W - 140 && t.length > 10) t = t.slice(0, -2);
+    c.fillText(t, W / 2, y);
+  }
   // Firma
   c.fillStyle = suave; c.font = `600 38px ${body}`;
   c.fillText("@cecy.method", W / 2, H - 110);
