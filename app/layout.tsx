@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-outfit" });
-const dmsans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-dmsans" });
+// Las letras van dentro de la página (no se descargan de Google al publicar), así una falla de red no rompe la publicación.
+const outfit = localFont({ src: "./fonts/outfit.woff2", weight: "100 900", variable: "--font-outfit", display: "swap" });
+const dmsans = localFont({ src: "./fonts/dm-sans.woff2", weight: "100 1000", variable: "--font-dmsans", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cecymethod.com"),
