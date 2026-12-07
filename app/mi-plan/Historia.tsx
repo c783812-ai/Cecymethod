@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import type { Hecha } from "@/lib/rutinaHecha";
 
 const W = 1080, H = 1920;
-const fmt = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
 
 function fuentes() {
   const css = getComputedStyle(document.documentElement);
@@ -19,10 +18,6 @@ function cargar(file: File) {
     img.onerror = mal;
     img.src = url;
   });
-}
-
-function caja(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  c.beginPath(); c.roundRect(x, y, w, h, r);
 }
 
 type Semana = { corto: string; si: boolean; hoy: boolean }[];
@@ -44,7 +39,7 @@ async function plantilla(h: Hecha, semana: Semana, conFondo: boolean) {
   const c = cv.getContext("2d")!;
   const claro = !conFondo;
   if (conFondo) {
-    const g = c.createLinearGradient(0, H * 0.3, 0, H);
+    const g = c.createLinearGradient(0, H * 0.45, 0, H);
     g.addColorStop(0, "rgba(29,40,73,0)"); g.addColorStop(0.45, "rgba(29,40,73,.55)"); g.addColorStop(1, "rgba(29,40,73,.92)");
     c.fillStyle = g; c.fillRect(0, 0, W, H);
   } else {
@@ -52,14 +47,14 @@ async function plantilla(h: Hecha, semana: Semana, conFondo: boolean) {
     g.addColorStop(0, "#F7C8D8"); g.addColorStop(0.55, "#ECE6FA"); g.addColorStop(1, "#E2EEFB");
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.font = "260px serif"; c.textAlign = "center"; c.textBaseline = "alphabetic";
-    c.fillText("🎉", W / 2, 560);
+    c.fillText("🎉", W / 2, 700);
   }
   const tinta = claro ? "#1D2849" : "#FFFFFF";
   const suave = claro ? "#5D6884" : "rgba(255,255,255,.85)";
   const rosa = claro ? "#C2557E" : "#F7C8D8";
   c.textAlign = "center"; c.textBaseline = "alphabetic";
-  // Bloque de texto: abajo con foto, al centro sin foto
-  let y = claro ? 760 : h.rec?.length ? 860 : 1010;
+  // Solo el día y la semana (Cecy quitó kilos, series y ejercicios): abajo con foto o video, al centro sin foto
+  let y = claro ? 900 : 1290;
   c.fillStyle = suave; c.font = `600 44px ${body}`;
   c.fillText("RUTINA TERMINADA", W / 2, y);
   y += 130; c.fillStyle = tinta; c.font = `800 128px ${display}`;
@@ -79,30 +74,6 @@ async function plantilla(h: Hecha, semana: Semana, conFondo: boolean) {
     c.font = `700 40px ${body}`;
     c.fillText(d.si ? "✓" : "·", x, y + 114);
   });
-  // Tarjetas de números
-  y += 190;
-  const datos: [string, string][] = [["Ejercicios", String(h.ej)], ...(h.total ? [["Peso levantado", `${fmt(h.total)} ${h.u}`] as [string, string]] : []), ...(h.series ? [["Series", String(h.series)] as [string, string]] : [])];
-  const gap = 24, cw = (W - 120 - gap * (datos.length - 1)) / datos.length;
-  datos.forEach(([t, v], i) => {
-    const x = 60 + i * (cw + gap);
-    caja(c, x, y, cw, 210, 44);
-    c.fillStyle = claro ? "rgba(255,255,255,.82)" : "rgba(255,255,255,.16)"; c.fill();
-    c.fillStyle = suave; c.font = `500 34px ${body}`;
-    c.fillText(t, x + cw / 2, y + 72);
-    c.fillStyle = claro ? "#C2557E" : "#FFFFFF"; c.font = `800 ${datos.length > 2 && v.length > 7 ? 54 : 66}px ${display}`;
-    c.fillText(v, x + cw / 2, y + 160);
-  });
-  // Récord
-  if (h.rec?.length) {
-    const r = h.rec[0];
-    y += 290;
-    c.fillStyle = claro ? "#C2557E" : "#F7C8D8"; c.font = `800 52px ${display}`;
-    c.fillText(h.rec.length === 1 ? "🏆 ¡Nuevo récord!" : `🏆 ¡${h.rec.length} récords nuevos!`, W / 2, y);
-    y += 70; c.fillStyle = tinta; c.font = `600 44px ${body}`;
-    let t = `${r.e}: ${fmt(r.p)} ${r.u}`;
-    while (c.measureText(t).width > W - 140 && t.length > 10) t = t.slice(0, -2);
-    c.fillText(t, W / 2, y);
-  }
   // Firma
   c.fillStyle = suave; c.font = `600 38px ${body}`;
   c.fillText("@cecy.method", W / 2, H - 110);
@@ -121,8 +92,8 @@ async function dibujar(h: Hecha, semana: Semana, foto: HTMLImageElement | null) 
   return new Promise<Blob>((ok) => cv.toBlob((b) => ok(b!), "image/jpeg", 0.92));
 }
 
-/** Máximo de segundos del video (se graba en tiempo real en el teléfono). */
-const MAX_SEG = 15;
+/** Máximo de segundos del video (lo que acepta una historia de Instagram). */
+const MAX_SEG = 60;
 const VW = 720, VH = 1280;
 
 function formatoVideo() {
@@ -143,7 +114,42 @@ function abrirVideo(file: File) {
   });
 }
 
-/** Graba el video con la plantilla encima, todo dentro del teléfono (nada se sube a ningún servidor).
+/** Crea el MP4 completo (hasta 60 s) cuadro por cuadro con WebCodecs: archivo normal, con su duración
+ *  correcta y su sonido original. Si el teléfono no puede, devuelve null y se usa grabarVideo. */
+async function crearMp4(h: Hecha, semana: Semana, file: File, onAvance: (p: number) => void): Promise<Blob | null> {
+  if (typeof VideoEncoder === "undefined" || typeof VideoDecoder === "undefined") return null;
+  const mb = await import("mediabunny");
+  const capa = await plantilla(h, semana, true);
+  const cv = document.createElement("canvas");
+  cv.width = VW; cv.height = VH;
+  const c = cv.getContext("2d")!;
+  const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
+  const target = new mb.BufferTarget();
+  const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: "in-memory" }), target });
+  const dur = await input.computeDuration().catch(() => MAX_SEG);
+  const conv = await mb.Conversion.init({
+    input, output, tracks: "primary",
+    trim: { start: 0, end: Math.min(dur, MAX_SEG) },
+    video: {
+      forceTranscode: true, frameRate: 30, quality: mb.QUALITY_HIGH,
+      processedWidth: VW, processedHeight: VH,
+      process: (sample) => {
+        c.fillStyle = "#1D2849"; c.fillRect(0, 0, VW, VH);
+        sample.drawWithFit(c, { fit: "cover" });
+        c.drawImage(capa, 0, 0, VW, VH);
+        return cv;
+      },
+    },
+    audio: {},
+  });
+  if (!conv.isValid || conv.discardedTracks.some((d) => d.track.type === "video")) { input.dispose?.(); return null; }
+  conv.onProgress = (p) => onAvance(p);
+  await conv.execute();
+  input.dispose?.();
+  return target.buffer ? new Blob([target.buffer], { type: "video/mp4" }) : null;
+}
+
+/** Plan B: graba el video con la plantilla encima, todo dentro del teléfono (nada se sube a ningún servidor).
  *  Se llama desde el toque en "Crear mi video" para que el teléfono deje reproducir el sonido. */
 async function grabarVideo(h: Hecha, semana: Semana, v: HTMLVideoElement, onAvance: (p: number) => void) {
   const tipo = formatoVideo();
@@ -207,13 +213,13 @@ async function grabarVideo(h: Hecha, semana: Semana, v: HTMLVideoElement, onAvan
 export function CompartirHistoria({ h, semana }: { h: Hecha; semana: Semana }) {
   const [img, setImg] = useState<{ file: File; url: string; video: boolean } | null>(null);
   const [cargando, setCargando] = useState(false);
-  const [vid, setVid] = useState<HTMLVideoElement | null>(null);
+  const [vid, setVid] = useState<{ v: HTMLVideoElement; file: File } | null>(null);
   const [avance, setAvance] = useState<number | null>(null);
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const inputVideo = useRef<HTMLInputElement>(null);
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
-  useEffect(() => () => { if (vid) URL.revokeObjectURL(vid.src); }, [vid]);
+  useEffect(() => () => { if (vid) URL.revokeObjectURL(vid.v.src); }, [vid]);
   const nombre = `rutina-${h.dia.replace(/\s+/g, "-").toLowerCase()}`;
   const hacer = async (foto: File | null) => {
     setCargando(true); setError(""); setVid(null);
@@ -226,16 +232,18 @@ export function CompartirHistoria({ h, semana }: { h: Hecha; semana: Semana }) {
   };
   const elegirVideo = async (f: File) => {
     setError(""); setImg(null);
-    if (!formatoVideo()) { setError("Tu teléfono no permite crear videos desde la app. Usa la opción con foto. 💗"); return; }
+    if (!formatoVideo() && typeof VideoEncoder === "undefined") { setError("Tu teléfono no permite crear videos desde la app. Usa la opción con foto. 💗"); return; }
     setCargando(true);
-    try { setVid(await abrirVideo(f)); } catch { setError("No pudimos abrir ese video. Prueba con otro."); }
+    try { setVid({ v: await abrirVideo(f), file: f }); } catch { setError("No pudimos abrir ese video. Prueba con otro."); }
     setCargando(false);
   };
   const crearVideo = async () => {
     if (!vid) return;
     setAvance(0); setError("");
     try {
-      const blob = await grabarVideo(h, semana, vid, setAvance);
+      let blob: Blob | null = null;
+      try { blob = await crearMp4(h, semana, vid.file, setAvance); } catch { blob = null; }
+      if (!blob) blob = await grabarVideo(h, semana, vid.v, setAvance);
       const mp4 = blob.type.includes("mp4");
       const file = new File([blob], `${nombre}.${mp4 ? "mp4" : "webm"}`, { type: mp4 ? "video/mp4" : "video/webm" });
       setImg({ file, url: URL.createObjectURL(blob), video: true });
@@ -274,7 +282,7 @@ export function CompartirHistoria({ h, semana }: { h: Hecha; semana: Semana }) {
           )}
           <p className="note" style={{ textAlign: "center", margin: 0 }}>
             {avance === null
-              ? `Usamos los primeros ${MAX_SEG} segundos de tu video. Tarda lo mismo que dura, no cierres la app.`
+              ? `Usamos tu video completo (hasta ${MAX_SEG} segundos). Tarda unos segundos, no cierres la app.`
               : "Creando tu video… no cierres la app."}
           </p>
         </>
