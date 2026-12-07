@@ -25,18 +25,25 @@ function caja(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   c.beginPath(); c.roundRect(x, y, w, h, r);
 }
 
-/** Dibuja la historia 1080 × 1920: con su foto de fondo o con el degradado pastel de Cecy. */
-async function dibujar(h: Hecha, semana: { corto: string; si: boolean; hoy: boolean }[], foto: HTMLImageElement | null) {
+type Semana = { corto: string; si: boolean; hoy: boolean }[];
+
+/** Dibuja la imagen (o el video) de fondo cubriendo todo el lienzo, como "object-fit: cover". */
+function cubrir(c: CanvasRenderingContext2D, src: CanvasImageSource, sw: number, sh: number, w: number, h: number) {
+  if (!sw || !sh) return;
+  const s = Math.max(w / sw, h / sh);
+  c.drawImage(src, (w - sw * s) / 2, (h - sh * s) / 2, sw * s, sh * s);
+}
+
+/** La plantilla 1080 × 1920. Con fondo propio (foto o video) es transparente con un velo azul abajo;
+ *  sin fondo lleva el degradado pastel de Cecy. */
+async function plantilla(h: Hecha, semana: Semana, conFondo: boolean) {
   await document.fonts.ready;
   const { display, body } = fuentes();
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const c = cv.getContext("2d")!;
-  const claro = !foto;
-  if (foto) {
-    const s = Math.max(W / foto.width, H / foto.height);
-    const w = foto.width * s, hh = foto.height * s;
-    c.drawImage(foto, (W - w) / 2, (H - hh) / 2, w, hh);
+  const claro = !conFondo;
+  if (conFondo) {
     const g = c.createLinearGradient(0, H * 0.3, 0, H);
     g.addColorStop(0, "rgba(29,40,73,0)"); g.addColorStop(0.45, "rgba(29,40,73,.55)"); g.addColorStop(1, "rgba(29,40,73,.92)");
     c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -52,7 +59,7 @@ async function dibujar(h: Hecha, semana: { corto: string; si: boolean; hoy: bool
   const rosa = claro ? "#C2557E" : "#F7C8D8";
   c.textAlign = "center"; c.textBaseline = "alphabetic";
   // Bloque de texto: abajo con foto, al centro sin foto
-  let y = claro ? 760 : 1010;
+  let y = claro ? 760 : h.rec?.length ? 860 : 1010;
   c.fillStyle = suave; c.font = `600 44px ${body}`;
   c.fillText("RUTINA TERMINADA", W / 2, y);
   y += 130; c.fillStyle = tinta; c.font = `800 128px ${display}`;
@@ -99,23 +106,142 @@ async function dibujar(h: Hecha, semana: { corto: string; si: boolean; hoy: bool
   // Firma
   c.fillStyle = suave; c.font = `600 38px ${body}`;
   c.fillText("@cecy.method", W / 2, H - 110);
+  return cv;
+}
+
+/** Historia en imagen: su foto de fondo (o el degradado) + la plantilla. */
+async function dibujar(h: Hecha, semana: Semana, foto: HTMLImageElement | null) {
+  const capa = await plantilla(h, semana, !!foto);
+  if (!foto) return new Promise<Blob>((ok) => capa.toBlob((b) => ok(b!), "image/jpeg", 0.92));
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const c = cv.getContext("2d")!;
+  cubrir(c, foto, foto.width, foto.height, W, H);
+  c.drawImage(capa, 0, 0);
   return new Promise<Blob>((ok) => cv.toBlob((b) => ok(b!), "image/jpeg", 0.92));
 }
 
-/** Compartir en historias: elige foto (opcional), ve la imagen y la comparte o la guarda. */
-export function CompartirHistoria({ h, semana }: { h: Hecha; semana: { corto: string; si: boolean; hoy: boolean }[] }) {
-  const [img, setImg] = useState<{ file: File; url: string } | null>(null);
+/** Máximo de segundos del video (se graba en tiempo real en el teléfono). */
+const MAX_SEG = 15;
+const VW = 720, VH = 1280;
+
+function formatoVideo() {
+  if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) return null;
+  const tipos = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  return tipos.find((t) => MediaRecorder.isTypeSupported(t)) ?? null;
+}
+
+/** Abre el video elegido sin mostrarlo, listo para dibujarse en el lienzo. */
+function abrirVideo(file: File) {
+  return new Promise<HTMLVideoElement>((ok, mal) => {
+    const v = document.createElement("video");
+    v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+    v.onloadeddata = () => ok(v);
+    v.onerror = () => mal(new Error("video"));
+    v.src = URL.createObjectURL(file);
+    v.load();
+  });
+}
+
+/** Graba el video con la plantilla encima, todo dentro del teléfono (nada se sube a ningún servidor).
+ *  Se llama desde el toque en "Crear mi video" para que el teléfono deje reproducir el sonido. */
+async function grabarVideo(h: Hecha, semana: Semana, v: HTMLVideoElement, onAvance: (p: number) => void) {
+  const tipo = formatoVideo();
+  if (!tipo) throw new Error("sin-soporte");
+  // Sonido del video (si lo tiene): va directo a la grabación, no a la bocina.
+  // Primero el sonido, todavía dentro del toque (iPhone lo pide).
+  let ac: AudioContext | null = null;
+  let pistas: MediaStreamTrack[] = [];
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    ac = new AC();
+    const fuente = ac.createMediaElementSource(v);
+    const destino = ac.createMediaStreamDestination();
+    fuente.connect(destino);
+    pistas = destino.stream.getAudioTracks();
+    ac.resume().catch(() => {});
+  } catch { v.muted = true; }
+  const capa = await plantilla(h, semana, true);
+  const cv = document.createElement("canvas");
+  cv.width = VW; cv.height = VH;
+  const c = cv.getContext("2d")!;
+  const pintar = () => {
+    c.fillStyle = "#1D2849"; c.fillRect(0, 0, VW, VH);
+    cubrir(c, v, v.videoWidth, v.videoHeight, VW, VH);
+    c.drawImage(capa, 0, 0, VW, VH);
+  };
+  v.currentTime = 0;
+  pintar();
+  const stream = cv.captureStream(30);
+  pistas.forEach((t) => stream.addTrack(t));
+  const rec = new MediaRecorder(stream, { mimeType: tipo, videoBitsPerSecond: 6_000_000 });
+  const partes: Blob[] = [];
+  rec.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); };
+  const listo = new Promise<Blob>((ok) => { rec.onstop = () => ok(new Blob(partes, { type: tipo.split(";")[0] })); });
+  const dur = Math.min(Number.isFinite(v.duration) && v.duration > 0 ? v.duration : MAX_SEG, MAX_SEG);
+  try { await v.play(); } catch { v.muted = true; await v.play(); }
+  rec.start(250);
+  await new Promise<void>((fin) => {
+    let hecho = false;
+    const terminar = () => { if (hecho) return; hecho = true; v.pause(); fin(); };
+    v.onended = terminar;
+    const paso = () => {
+      if (hecho) return;
+      pintar();
+      onAvance(Math.min(v.currentTime / dur, 1));
+      if (v.currentTime >= dur) terminar(); else requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  });
+  pintar();
+  rec.stop();
+  const blob = await listo;
+  stream.getTracks().forEach((t) => t.stop());
+  ac?.close().catch(() => {});
+  return blob;
+}
+
+
+
+/** Compartir en historias: elige foto o video (opcional), ve el resultado y lo comparte o lo guarda. */
+export function CompartirHistoria({ h, semana }: { h: Hecha; semana: Semana }) {
+  const [img, setImg] = useState<{ file: File; url: string; video: boolean } | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [vid, setVid] = useState<HTMLVideoElement | null>(null);
+  const [avance, setAvance] = useState<number | null>(null);
+  const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const inputVideo = useRef<HTMLInputElement>(null);
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
+  useEffect(() => () => { if (vid) URL.revokeObjectURL(vid.src); }, [vid]);
+  const nombre = `rutina-${h.dia.replace(/\s+/g, "-").toLowerCase()}`;
   const hacer = async (foto: File | null) => {
-    setCargando(true);
+    setCargando(true); setError(""); setVid(null);
     try {
       const blob = await dibujar(h, semana, foto ? await cargar(foto) : null);
-      const file = new File([blob], `rutina-${h.dia.replace(/\s+/g, "-").toLowerCase()}.jpg`, { type: "image/jpeg" });
-      setImg({ file, url: URL.createObjectURL(blob) });
-    } catch { /* foto que no se pudo abrir */ }
+      const file = new File([blob], `${nombre}.jpg`, { type: "image/jpeg" });
+      setImg({ file, url: URL.createObjectURL(blob), video: false });
+    } catch { setError("No pudimos abrir esa foto. Prueba con otra."); }
     setCargando(false);
+  };
+  const elegirVideo = async (f: File) => {
+    setError(""); setImg(null);
+    if (!formatoVideo()) { setError("Tu teléfono no permite crear videos desde la app. Usa la opción con foto. 💗"); return; }
+    setCargando(true);
+    try { setVid(await abrirVideo(f)); } catch { setError("No pudimos abrir ese video. Prueba con otro."); }
+    setCargando(false);
+  };
+  const crearVideo = async () => {
+    if (!vid) return;
+    setAvance(0); setError("");
+    try {
+      const blob = await grabarVideo(h, semana, vid, setAvance);
+      const mp4 = blob.type.includes("mp4");
+      const file = new File([blob], `${nombre}.${mp4 ? "mp4" : "webm"}`, { type: mp4 ? "video/mp4" : "video/webm" });
+      setImg({ file, url: URL.createObjectURL(blob), video: true });
+      setVid(null);
+    } catch { setError("No se pudo crear el video en este teléfono. Prueba con foto. 💗"); }
+    setAvance(null);
   };
   const compartir = async () => {
     if (!img) return;
@@ -124,21 +250,43 @@ export function CompartirHistoria({ h, semana }: { h: Hecha; semana: { corto: st
     } catch (e) { if ((e as Error).name === "AbortError") return; }
     const a = document.createElement("a"); a.href = img.url; a.download = img.file.name; a.click();
   };
+  const ocupado = cargando || avance !== null;
   return (
     <div className="historia">
       <h4>Compártelo en tus historias</h4>
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) hacer(f); e.target.value = ""; }} />
-      <div className="fel-2">
-        <button type="button" className="fel-btn dos" onClick={() => input.current?.click()} disabled={cargando}>📷 Con mi foto</button>
-        <button type="button" className="fel-btn dos" onClick={() => hacer(null)} disabled={cargando}>✨ Sin foto</button>
+      <input ref={inputVideo} type="file" accept="video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) elegirVideo(f); e.target.value = ""; }} />
+      <div className="fel-3">
+        <button type="button" className="fel-btn dos" onClick={() => input.current?.click()} disabled={ocupado}><span>📷</span>Con mi foto</button>
+        <button type="button" className="fel-btn dos" onClick={() => inputVideo.current?.click()} disabled={ocupado}><span>🎬</span>Con mi video</button>
+        <button type="button" className="fel-btn dos" onClick={() => hacer(null)} disabled={ocupado}><span>✨</span>Sin foto</button>
       </div>
-      {cargando && <p className="note" style={{ textAlign: "center", margin: 0 }}>Preparando tu imagen…</p>}
+      {cargando && <p className="note" style={{ textAlign: "center", margin: 0 }}>Preparando…</p>}
+      {error && <p className="note" style={{ textAlign: "center", margin: 0 }}>{error}</p>}
+      {vid && (
+        <>
+          {avance === null ? (
+            <button type="button" className="fel-btn rosa" onClick={crearVideo}>🎬 Crear mi video</button>
+          ) : (
+            <div className="historia-avance" role="progressbar" aria-valuenow={Math.round(avance * 100)}>
+              <i style={{ width: `${Math.round(avance * 100)}%` }} />
+            </div>
+          )}
+          <p className="note" style={{ textAlign: "center", margin: 0 }}>
+            {avance === null
+              ? `Usamos los primeros ${MAX_SEG} segundos de tu video. Tarda lo mismo que dura, no cierres la app.`
+              : "Creando tu video… no cierres la app."}
+          </p>
+        </>
+      )}
       {img && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img.url} alt="Tu imagen para historias" className="historia-img" />
-          <button type="button" className="fel-btn rosa" onClick={compartir}>Compartir imagen</button>
-          <p className="note" style={{ textAlign: "center", margin: 0 }}>Elige Instagram o WhatsApp. Si no aparece, se guarda en tu galería para subirla.</p>
+          {img.video
+            ? <video src={img.url} className="historia-img" autoPlay loop muted playsInline />
+            /* eslint-disable-next-line @next/next/no-img-element */
+            : <img src={img.url} alt="Tu imagen para historias" className="historia-img" />}
+          <button type="button" className="fel-btn rosa" onClick={compartir}>{img.video ? "Compartir video" : "Compartir imagen"}</button>
+          <p className="note" style={{ textAlign: "center", margin: 0 }}>Elige Instagram o WhatsApp. Si no aparece, se guarda en tu galería para subirlo.</p>
         </>
       )}
     </div>

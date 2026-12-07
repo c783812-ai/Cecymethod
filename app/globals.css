@@ -724,6 +724,11 @@ td.rojo{color:var(--warn);font-weight:700}
 .historia{background:var(--pink);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .historia h4{text-align:center;font-size:16px}
 .historia .fel-btn.dos{background:var(--surface);font-size:15px}
+.fel-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fel-3 .fel-btn{min-height:74px;border-radius:18px;font-size:13.5px;line-height:1.15;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.fel-3 .fel-btn span{font-size:22px}
+.historia-avance{height:14px;border-radius:999px;background:var(--surface);overflow:hidden}
+.historia-avance i{display:block;height:100%;background:#C2557E;transition:width .2s}
 .historia-img{width:62%;align-self:center;border-radius:18px;box-shadow:var(--shadow)}
 .fel-btn.rosa{background:#C2557E}
 .fel-rec{background:var(--yellow);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-align:center}
